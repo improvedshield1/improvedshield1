@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Notes</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f6f8fa;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-soft: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: rgba(56, 139, 253, 0.15);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 2rem; line-height: 1.25; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.98rem; }
+    .theme-btn {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1 1 240px;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .filter-btn {
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .post-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.9rem;
+    }
+    .post-card {
+      padding: 1.1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .post-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .type-badge {
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .cat-chip {
+      padding: 0.12rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pdf-chip {
+      margin-left: auto;
+      padding: 0.12rem 0.55rem;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .post-link {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: 0.25rem;
+    }
+    .post-link:hover { color: var(--accent); }
+    .post-summary {
+      margin: 0.25rem 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .post-tags {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tag { font-size: 0.8rem; color: var(--muted); }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 2.5rem 1rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Study Notes</h1>
+        <p class="subtitle">Markdown, LaTeX, PDF &amp; HTML Archive</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">테마</button>
+    </header>
+
+    <div class="controls">
+      <input class="search-input" id="searchInput" type="search" placeholder="제목, 카테고리, 태그 검색..." />
+      <div class="filters" id="filterBar">
+        <button class="filter-btn active" data-filter="all" type="button">전체 (1)</button>
+        <button class="filter-btn" data-filter="md" type="button">Markdown</button>
+        <button class="filter-btn" data-filter="tex" type="button">LaTeX</button>
+        <button class="filter-btn" data-filter="pdf" type="button">PDF</button>
+        <button class="filter-btn" data-filter="html" type="button">HTML</button>
+      </div>
+    </div>
+
+    <ul class="post-list" id="postList">
+      
+      <li class="post-card" data-type="md" data-search="&lt;공리계에 대하여&gt;   이 글은 학부 수준 수학에서 다루는 공리,공준에 관한 것이다. markdown">
+        <div class="card-top">
+          <span class="type-badge type-md">Markdown</span>
+          
+          <span class="post-date">2026-12-10</span>
+          
+        </div>
+        <a class="post-link" href="posts/%EA%B3%B5%EB%A6%AC%EA%B3%84%EC%97%90-%EB%8C%80%ED%95%98%EC%97%AC.html">&lt;공리계에 대하여&gt;</a>
+        <p class="post-summary">이 글은 학부 수준 수학에서 다루는 공리,공준에 관한 것이다.</p>
+        
+      </li>
+    </ul>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('notes-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+      const btn = document.getElementById('themeToggle');
+      function updateLabel() {
+        btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ 라이트' : '🌙 다크';
+      }
+      updateLabel();
+      btn.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('notes-theme', next);
+        updateLabel();
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+      const cards = Array.from(document.querySelectorAll('.post-card'));
+      let activeType = 'all';
+
+      function applyFilter() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        cards.forEach(function (card) {
+          const typeOk = activeType === 'all' || card.getAttribute('data-type') === activeType;
+          const textOk = !q || (card.getAttribute('data-search') || '').includes(q);
+          card.style.display = typeOk && textOk ? '' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilter);
+      filterButtons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          filterButtons.forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          activeType = b.getAttribute('data-filter');
+          applyFilter();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
