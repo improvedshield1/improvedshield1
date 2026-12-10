@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학부의 공리계에 대하여 — Study Notes</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f6f8fa;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --code-bg: #f3f4f6;
+      --quote-bg: #f8fafc;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-soft: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-soft: rgba(56, 139, 253, 0.15);
+      --code-bg: #1f242c;
+      --quote-bg: #161b22;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.78;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .theme-btn {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .post-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-title {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.3;
+    }
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-cat {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .tag {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .btn-pdf {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn-pdf:hover { opacity: 0.9; }
+    article.content h1, article.content h2, article.content h3, article.content h4 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      line-height: 1.35;
+    }
+    article.content h2 {
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    article.content p { margin: 0.85rem 0; }
+    article.content a { color: var(--accent); }
+    article.content img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 1.25rem auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    article.content blockquote {
+      margin: 1rem 0;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid var(--accent);
+      background: var(--quote-bg);
+      border-radius: 0 8px 8px 0;
+    }
+    article.content pre {
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    article.content code {
+      background: var(--code-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.9em;
+    }
+    article.content pre code {
+      background: transparent;
+      padding: 0;
+    }
+    article.content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      overflow-x: auto;
+      display: block;
+    }
+    article.content th, article.content td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.8rem;
+      text-align: left;
+    }
+    article.content th {
+      background: var(--bg-soft);
+    }
+    nav#TOC {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      font-size: 0.92rem;
+    }
+    nav#TOC::before {
+      content: "목차";
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+    nav#TOC ul { margin: 0.25rem 0; padding-left: 1.25rem; }
+    nav#TOC a { text-decoration: none; color: var(--accent); }
+    nav#TOC a:hover { text-decoration: underline; }
+    mjx-container[display="true"] {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.4rem 0;
+    }
+    .pdf-frame {
+      width: 100%;
+      height: 82vh;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    @media (max-width: 640px) {
+      .container { padding: 1.25rem 0.9rem 3rem; }
+      .btn-pdf { margin-left: 0; }
+    }
+  </style>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        macros: {
+          empty: '\\emptyset',
+          R: '\\mathbb{R}',
+          N: '\\mathbb{N}',
+          Z: '\\mathbb{Z}',
+          Q: '\\mathbb{Q}',
+          C: '\\mathbb{C}'
+        }
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../index.html">← Study Notes</a>
+      <button class="theme-btn" id="themeToggle" type="button">테마 전환</button>
+    </div>
+  </header>
+  <main class="container">
+    <div class="post-header">
+      <h1 class="post-title">학부의 공리계에 대하여</h1>
+      <div class="post-meta">
+        <span class="badge">Markdown</span>
+        
+        <span>업데이트: 2026-12-10</span>
+        
+        
+      </div>
+    </div>
+    <article class="content">
+      <blockquote>
+<p>Abstract<br />
+이 글은 학부 수준 수학에서 다루는 공리,공준에 관한 것이다.<br />
+공리는 왜 존재해야 하는지, 무엇을 바탕으로 논리를 완성하는지를 알기 쉽게
+따져보자는 것.<br />
+학부까지 배우는 수학은 다 공리로 정의된 집합으로 시작한다.<br />
+학문의 목표에 따라 적절한 집합과 집합 간 원소의 연산을 선택해서 정립한
+후, 그 사이에 성립하는 공리를 바탕으로 하는게 각각의 수학 분야인
+것.<br />
+어떤 분야가 어떤 공리를 가지는지 아는 것은 그 분야의 목표와 직결된
+것이며, 따라서 그 학문의 큰 틀을 이해하는데 큰 도움이 된다. 이 글은 그
+도움을 목표로 한다.</p>
+</blockquote>
+<h3 id="집합과-zfc-공리계">집합과 ZFC 공리계</h3>
+<p>어떤 수학과목이건 다루는 수의 범위가 있다. 정확히 말하면 수만 다룰 수
+있는건 아니고, 어떤 대상이건 다룰 수 있는 대상을 모두 포괄하는 집합이
+하나 존재한다는 것.<br />
+그렇기 때문에 이 ’집합’에 대한 정의가 필요하고, 현대에 사용하는 설명이
+8개의 ZF공리 +선택 공리(Axiom of Choice)를 만족하는 ZFC
+공리계이다.<br />
+*집합은 무정의 용어임. 점,선을 정의하지 않는 것과 같다. 대신 아래 공리를
+모두 만족하면 집합이라고 본다.</p>
+<blockquote>
+<p>1)외연 공리: 두 집합의 원소가 완전히 같으면 두 집합은 같음<br />
+2)정칙성 공리: 공집합이 아닌 모든 집합 A는 자신과 교집합이 없는 원소를
+가짐<br />
+3)짝 공리: 임의의 두 집합 a,b에 대해 집합 {a,b}가 존재(순서쌍, 함수,
+카르테시안 곱의 필요조건)<br />
+4)합집합 공리: 집합들의 모임 F에 대해 <span
+class="math inline">\(\bigcup\)</span> F가 존재.<br />
+5)분류 공리꼴: 임의의 집합 A에 대해 조건 <span
+class="math inline">\(P(x)\)</span>를 만족하는 집합 <span
+class="math inline">\(\{x\in A|P(x)\}\)</span>를 만들 수 있음.<br />
+6)치환 공리꼴: 임의의 집합 A에 대해 각 원소를 함수 <span
+class="math inline">\(P(x)\)</span>에 대응시킨 것 역시 집합이다. 즉
+<span class="math inline">\(\{P(x)|x\in A\}\)</span> 존재.<br />
+7)멱집합 공리: 임의의 집합 A에 대해 멱집합(모든 부분집합을 원소로 갖는
+집합) 존재.<br />
+8)무한 공리: 공집합 <span class="math inline">\(\empty\)</span>과 어떤
+원소 X를 포함하면 <span class="math inline">\(x\cup\{x\}\)</span>도
+원소로 가지는 집합이 존재한다.<br />
+9)선택 공리: 임의의 집합족 <span
+class="math inline">\(\mathcal{F}\)</span>에 대해, <span
+class="math inline">\(\mathcal{F}\)</span>의 모든 원소가 공집합이
+아니라면 F의 각 원소(집합)마다 그 집합의 원소를 하나씩 뽑는 선택 함수가
+존재한다.</p>
+</blockquote>
+<p>*공집합이 존재한다는 존재공리가 자주 언급되지만 위의 공리들로 증명이
+가능하다. 이 위로 넘어가면 보통 수리논리(기호논리)학으로 철학과에서
+다룸.</p>
+<p>저런 공리들이 왜 생겼는지 조금 더 얘기해보자. ZFC 공리계가 만들어진
+계기는 러셀의 역설 때문이다. 과거의 ‘소박한 집합론’(naive set theory)은
+집합을 단순히 ’조건에 맞는 원소를 모아놓은 것’으로 정의했는데, 러셀이
+다음과 같은 의문을 제기한다.</p>
+<blockquote>
+<ul>
+<li>자기 자신을 원소로 갖지 않는 모든 집합의 집합을 <span
+class="math inline">\(A\)</span> 라고 하자. 이때 <span
+class="math inline">\(A \in A\)</span> 인가?</li>
+<li>만약 <span class="math inline">\(A \in A\)</span> 이면, <span
+class="math inline">\(A\)</span> 는 <span
+class="math inline">\(A\)</span> 의 원소가 될 자격을 잃음.</li>
+<li>만약 <span class="math inline">\(A \notin A\)</span> 이면, <span
+class="math inline">\(A\)</span> 는 <span
+class="math inline">\(A\)</span> 의 원소가 될 자격을 얻음.</li>
+<li>인터넷에 도는 ’“이 명제는 거짓이다”라는 명제는 참인가 거짓인가?’와
+똑같음.</li>
+</ul>
+</blockquote>
+<p>이 문제를 해결하기 위해 등장한 것이 ZFC 공리계. 사실 말이 해결이지
+그냥 역설이 생기거나 맘에 안드는건 집합의 정의에서 빼버렸다고 보면
+된다.<br />
+위의 분류 공리꼴을 다시 살펴보자.</p>
+<blockquote>
+<p>임의의 집합 <span class="math inline">\(X\)</span> 와 성질 <span
+class="math inline">\(P\)</span> 에 대해, <span
+class="math inline">\(X\)</span> 의 원소 중 <span
+class="math inline">\(P\)</span> 를 만족하는 것만 모은 부분집합 <span
+class="math inline">\(R = \{x \in X \mid P(x)\}\)</span> 가 존재함.</p>
+</blockquote>
+<ul>
+<li>사실 이 문장보다 중요한건 P만 가지고 아무데나 원소를 긁어다 집합을
+만들수 없다는 것이다. 짝, 합집합, 멱집합, 치환, 무한 공리 등 집합을
+생성하는 공리는 전부 기준 집합을 필요로 한다.</li>
+<li>따라서 러셀의 조건을 적용해도 전체 집합이 아닌 특정 집합 <span
+class="math inline">\(X\)</span> 안에서만 <span class="math inline">\(R
+= \{x \in X \mid x \notin x\}\)</span> 을 정의 가능.</li>
+<li>이때 <span class="math inline">\(R\in X\)</span>이면 <span
+class="math inline">\(R\in R\)</span>이건 <span
+class="math inline">\(R\notin R\)</span>이건 모순임</li>
+<li>따라서 <span class="math inline">\(R\notin X\)</span>이다. 즉 러셀의
+역설이 다루는 내용은 애초에 공리계의 논의 영역 자체가 아닌 것.</li>
+</ul>
+<h3 id="대수학의-공리계">대수학의 공리계</h3>
+<h4 id="대수적-구조군환체">대수적 구조(군,환,체)</h4>
+<p>고등학교 수학에서는 정수 집합의 성질을 자명하게 받아들이고 그 위에서
+유/무리수, 실수와 복소수를 정의한다.<br />
+대학에 와도 수학 전공이 아닌 경영, 경제 / 공학 전공에서 배우는 수학도
+마찬가지.</p>
+<p>보통 대수적 구조를 가장 먼저 접하는 곳은 선형대수학이다. 벡터와
+벡터공간의 표현에서 행렬과 그 연산이 이용되는건데, 벡터공간은 체에서
+정의되는 것이기 때문.<br />
+Friedberg 처럼 원리가 정확히 쓰여있는 책에서는 체에 대해 설명하기도
+하지만, 많은 책과 강의에서는 그냥 생략한다. 수학 전공이 아닐 땐 행렬
+계산하는 법이 더 중요하기 때문.</p>
+<p>하지만 벡터공간을 정확히 이해해야 선형변환과 기저의 의미, 나아가서
+벡터공간에서의 극한 등 심화된 개념을 받아들일 수 있다.<br />
+또한 앞으로 언급될 많은 공리들도 다 대수적 구조에 대한 이해를 바탕으로
+하기 때문에 군,환,체에 대해 짚고 넘어가야 한다.</p>
+<blockquote>
+<p>집합 <span class="math inline">\(G\)</span>와 이항연산 <span
+class="math inline">\(*\)</span>(ex. 곱셈, 덧셈)에 대해<br />
+* 항등원이 존재한다: <span class="math inline">\(\exists e \in G \text{
+s.t. } \forall a \in G, \quad a*e = e*a = a\)</span>(한변에만 더해도
+등식이 유지됨)<br />
+* 역원이 존재한다: <span class="math inline">\(\forall_a\in G \quad
+\exists_{a^{-1}}\quad a*a^{-1}=a^{-1}*a=e\)</span>(곱해서 항등원인 두
+수)<br />
+* 군(group): 결합법칙이 성립하고 항등원과 역원이 존재함 (<em>교환법칙은
+필수가 아님<span class="math inline">\(\to\)</span> 연산 순서가 달라지면
+결과 다를 수 있음)<br />
+ex)가역행렬 집합<br />
+</em> 가환군(Abelian group): 교환법칙이 성립하는 군<br />
+ex)실수 벡터공간<br />
+* 환(ring): 덧셈에 대해 가환군/곱셈의 결합법칙과 분배법칙이 성립함.
+(나눗셈에 대해 닫혀있지 않을 수도 있음)<br />
+ex)정수 집합(<span class="math inline">\(1/2\)</span>는<span
+class="math inline">\(\notin \mathbb{Z}\)</span>이므로 나눗셈에 닫혀있지
+않음)<br />
+* 체(field): 덧셈에 대해 가환군/곱셈의 결합,교환,분배법칙 성립<br />
+0과 다른 곱셈 항등원이 존재, 0을 제외한 모든 원소가 역원이 존재.<br />
+-연산이 닫혀있다: 집합 내에서 연산의 모든 결과가 원래 집합 안에
+있음.<br />
+-이항연산을 함수로 볼때 <span class="math inline">\(*:A\times
+A\)</span>(카르테시안 곱) <span class="math inline">\(\to A\)</span>.
+<span class="math inline">\(\forall{a,b}\in A a*b\in A\)</span>여야
+한다는 것. 즉 *가 <span class="math inline">\(A\times A\to A\)</span>인
+잘 정의된 함수.</p>
+</blockquote>
+<p>흔히 현대대수학/추상대수학으로 배우는 내용이 이것.</p>
+<h4 id="선형대수학의-공간">선형대수학의 공간</h4>
+<p>Friedberg같은 책에서 벡터공간을 설명할 때 ‘체’ 위에 있다고 한다.
+정확히는 ‘체 위에서 정의된 가환군’이 벡터공간임.<br />
+이는 벡터의 특수성 때문인데<br />
+벡터 공간 안에는 실수나 여타 성분이 없기 때문에 덧셈으로만 이루어져
+있음.<br />
+그래서 실수 체를 끌어와서 스칼라곱을 추가로 부여해서 벡터공간을
+정의한다.<br />
+예컨대 실수체 <span class="math inline">\(\mathbb{R}\)</span>에서 정의된
+벡터 공간 <span class="math inline">\(\mathbb{R}^3\)</span>은 <span
+class="math inline">\(a,b,c\in \mathbb{R}\)</span>에 대해 벡터 <span
+class="math inline">\((a,b,c)\)</span>를 원소로 가지는 벡터공간이며,
+실수체의 원소 <span class="math inline">\(k\in \mathbb{R}\)</span>에
+대해 <span class="math inline">\(k\cdot (a,b,c)=(ka,kb,kc)\)</span>인
+스칼라곱 <span class="math inline">\(\cdot\)</span>을 포함하는
+가환군인것.<br />
+이런식으로 어떤 대수적 구조가 다른 대수적 구조의 원소를 가져다 연산을
+정의할 때’~위에서 정의되었다’ 라고 함.<br />
+그래서 벡터공간은 두 벡터의 합이 정의된 가환군에 벡터와 스칼라의 곱을
+추가한 것.<br />
+‘그럼 내/외적은 공간의 구성요소가 아닌가?’ ㅇㅇ 아님. 벡터 공간 위에 또
+내적 공간을 정의한다.<br />
+이런식으로 벡터 공간 안에 노름공간/내적공간/Algebra 등 연산을 쌓아나가는
+것.</p>
+<p><em>외적은 애초에 3차원 실수 벡터공간에서 특수하게 성립하는 개념임.
+특이하게 7차원에서도 성립한다. 궁금하면 후르비츠 정리(Hurwit’s
+theorem)을 찾아보면 됨.<br />
+</em>노름이란 벡터의 길이/크기를 다차원 실수 벡터공간에서 일반화한
+개념이다.<br />
+언제나 0보다 크거나 같고(0일때는 0벡터), 스칼라곱이 절대동차성을
+따르며(<span class="math inline">\(||cv||=|c|\cdot||v||\)</span>),
+삼각부등식(<span class="math inline">\(||u+v|\le ||u||+||v||\)</span>)를
+만족하는 함수 <span class="math inline">\(||\cdot||: V\to
+\mathbb{R}\)</span>.<br />
+벡터공간에서의 극한 등 해석학적 개념 도입의 핵심.</p>
+<h3 id="해석학적-공리계">해석학적 공리계</h3>
+<p>학부 2학년때 해석학책 앞부분을 보면 내가 집합론을 하는건지 해석학을
+하는건지 헷갈릴때가 있다.<br />
+굳이 집합에 대해 그렇게 자세히 배우는 이유는 ZFC 공리계로 정의된
+집합으로부터 실수체를 완비순서체로 특징화한 다음 거기에서 미적분학이건
+복소해석학이건 하는것이기 때문.<br />
+*완비순서체란 실수체가 완비성과 순서성을 가짐을 의미하는 것이다.</p>
+<p>가장 먼저 하는게 실수체에 대한 정의인데</p>
+<blockquote>
+<ul>
+<li>일단 체니까 위에서 언급한 체로서의 성질들이 다 통한다.</li>
+<li>또한, 체 안에서의 크기 비교를 위해 양수를 정의한다.(이런 ’크기
+비교를 위한 양수 정의’는 함수 집합 등 해석학에서 다루는 다른 대수적
+구조에서도 등장한다.)<br />
+1)실수체의 양수 부분집합 <span class="math inline">\(P\subset
+\mathbb{R}\)</span>이라고 하자.<br />
+이때 <span class="math inline">\(\forall_a \in\mathbb{R} a\in P\)</span>
+or <span class="math inline">\(a=0\)</span> or <span
+class="math inline">\(-a\in P\)</span>.(양수/음수/0은 동시에 만족할 수
+없음)<br />
+이를 삼분법이라고 한다.<br />
+2)또한, <span class="math inline">\(a,b\in P\to a+b\in p, a\cdot b\in
+P\)</span>.(두 양수의 덧셈과 곱셈은 양수)<br />
+즉, 덧셈과 곱셈에 대해 닫혀있음.<br />
+이때 부등호 <span class="math inline">\(a&lt;b\)</span> 를 <span
+class="math inline">\(b-a\in P\)</span> 로 정의.<br />
+이렇게 대소관계를 따질 수 있는 체를 순서체라고 한다.<br />
+*복소수체는 순서체가 아님.(<span
+class="math inline">\(i^2=-1\)</span>이므로 곱셈 닫힘과 삼분법을 동시에
+만족 불가능)</li>
+<li>유리수체와 실수체를 구분하는 가장 큰 차이는 완비성 공리이다.
+교과서에서는 보통 LUBP(Least Upper Bound Principle)라고도 하는데<br />
+‘공집합이 아니고 위로 유계인 <span
+class="math inline">\(\mathbb{R}\)</span> 의 임의의 부분집합 <span
+class="math inline">\(S\)</span> 는 반드시 <span
+class="math inline">\(\mathbb{R}\)</span> 안에 최소상계( <span
+class="math inline">\(\sup S\)</span> )를 가짐.’<br />
+예컨대, 집합 <span class="math inline">\(A = \{ x \in \mathbb{Q} : x^2
+\lt 2 \}\)</span> 는 유리수 내에서 위로 유계이지만, 최소상계인 <span
+class="math inline">\(\sqrt{2}\)</span> 가 <span
+class="math inline">\(\mathbb{Q}\)</span> 에 속하지 않음.</li>
+</ul>
+</blockquote>
+<p>이 세 가지 공리를 바탕으으로 Archimedean property, 유리수 조밀성,
+단조수렴정리, Bolzano-Weierstrass 등등을 쭉 증명해 나가는 것이다.
+자세한건 해석학 책에서.</p>
+<h3 id="기하학적-공리계">기하학적 공리계</h3>
+<p>얼핏 도형의 공준은 초등학생도 눈으로 보면 알만큼 직관적이라 저런게 왜
+필요한가 싶을 수 있다.<br />
+그래서 다음 예시를 들어보겠다.</p>
+<figure>
+<img
+src="../assets/images/about-undergraduate-axioms/%EB%AA%A8%EB%93%A0%EC%82%BC%EA%B0%81%ED%98%95%EC%9D%80%EC%9D%B4%EB%93%B1%EB%B3%80.png"
+alt="모든삼각형은이등변" />
+<figcaption aria-hidden="true">모든삼각형은이등변</figcaption>
+</figure>
+<p>지금부터 ’모든 삼각형은 이등변이다’를 증명하겠다.</p>
+<p>Case 2를 보자. 임의의 <span class="math inline">\(\triangle
+ABC\)</span> 에서 <span class="math inline">\(\angle A\)</span> 의
+이등분선과 변 <span class="math inline">\(BC\)</span> 의
+수직이등분선(중점 <span class="math inline">\(M\)</span> )의 교점을
+<span class="math inline">\(D\)</span> 라 하자. (Case 1처럼 두 직선이
+평행하다면 자명.) 점 <span class="math inline">\(D\)</span> 에서 두 변
+<span class="math inline">\(AB\)</span> , <span
+class="math inline">\(AC\)</span> 에 내린 수선의 발을 각각 <span
+class="math inline">\(E\)</span> , <span
+class="math inline">\(F\)</span> 라 하고 선분 <span
+class="math inline">\(DB\)</span> , <span
+class="math inline">\(DC\)</span> 를 긋는다.</p>
+<ul>
+<li><p><span class="math inline">\(\angle DAE = \angle DAF\)</span>
+(각의 이등분선)</p></li>
+<li><p><span class="math inline">\(\angle AED = \angle AFD =
+90^\circ\)</span> (수선)</p></li>
+<li><p><span class="math inline">\(AD\)</span> 는 공통변이므로 AAS
+합동.<br />
+따라서 <span class="math inline">\(AE = AF\)</span>, <span
+class="math inline">\(DE = DF\)</span>. 즉 <span
+class="math inline">\(\triangle ADE \equiv \triangle
+ADF\)</span>.</p></li>
+<li><p>점 <span class="math inline">\(D\)</span> 가 <span
+class="math inline">\(BC\)</span> 의 수직이등분선 위에 있으므로 <span
+class="math inline">\(DB = DC\)</span>.</p></li>
+<li><p><span class="math inline">\(DE = DF\)</span> 이고 <span
+class="math inline">\(\angle DEB = \angle DFC = 90^\circ\)</span> 이므로
+RHS 합동. 따라서 <span class="math inline">\(EB = FC\to \triangle DEB
+\equiv \triangle DFC\)</span>.</p></li>
+</ul>
+<p><span class="math display">\[AB = AE + EB = AF + FC =
+AC\]</span><br />
+즉 모든 삼각형은 이등변이다.</p>
+<hr />
+<p>어??? 뭐가 이상할까?<br />
+잘 보면 1단계와 2단계의 삼각형 합동 증명( <span class="math inline">\(AE
+= AF\)</span> , <span class="math inline">\(EB = FC\)</span> ) 자체는
+참임. 근데 결론이 비상식적이다.</p>
+<ul>
+<li>해답은 그림에 있다. <span class="math inline">\(AB \neq AC\)</span>
+인 부등변삼각형에서 <span class="math inline">\(\angle A\)</span> 의
+이등분선과 <span class="math inline">\(BC\)</span> 의 수직이등분선은
+절대로 삼각형 내부(Case 2)에서 만나지 않으며, 반드시 삼각형
+외부(외접원의 호 <span class="math inline">\(BC\)</span> 중점, Case
+3)에서 만나야 함.</li>
+<li>점 <span class="math inline">\(D\)</span> 가 삼각형 외부에 있으므로,
+수선의 발 <span class="math inline">\(E\)</span> 와 <span
+class="math inline">\(F\)</span> 중 하나는 변의 연장선(외부)에, 다른
+하나는 변의 내부에 떨어짐.<br />
+Case 3처럼 점 <span class="math inline">\(E\)</span> 는 변 <span
+class="math inline">\(AB\)</span> 의 연장선 위에, 점 <span
+class="math inline">\(F\)</span> 는 변 <span
+class="math inline">\(AC\)</span> 의 내부에 위치함. 즉 하나는 더하고
+하나는 빼야 하는 것.</li>
+</ul>
+<h4 id="일반적인-도형을-다루는-공리계">일반적인 도형을 다루는
+공리계</h4>
+<p>기하학에서 가장 먼저 쓰이던 공리는 유클리드 5공준이다. 평면에서
+도형을 판단하기 위한 공리계.<br />
+1. 임의의 두 점을 잇는 직선을 그을 수 있다.<br />
+2. 유한한 직선은 계속 연장할 수 있다.<br />
+3. 임의의 중심과 반지름으로 원을 그릴 수 있다.<br />
+4. 모든 직각은 서로 같다. (공간이 어느 위치·방향에서나 균일함을
+보장)<br />
+5. 평행선 공준: 한 직선이 두 직선과 만날 때, 같은 쪽 내각의 합이 두
+직각보다 작으면 두 직선은 그쪽에서 반드시 만난다.<br />
+*평행성 공준만 어긋날 때를 다루는게 비유클리드 기하학이다. 곡면에서
+삼각형의 세 각이 180이 아닐수도 있다는 그것.</p>
+<p>유클리드의 원론에서 다루지 않은 엄밀한 공리를 추가한게 힐베르트
+공리계.</p>
+<ol type="1">
+<li>결합 공리: 점, 직선, 평면이 서로 만나는 기본 규칙.</li>
+<li>순서 공리: 점의 ’사이(betweenness)’와 직선의 안팎을 정의. (이 공리가
+없으면 “모든 삼각형은 이등변삼각형이다” 같은 거짓 증명이 가능해짐)</li>
+<li>합동 공리: 도형을 들어 옮겨 겹치는 직관적 조작을 엄밀한 관계로
+규정.</li>
+<li>평행 공리: 유클리드의 제5공준과 동치.</li>
+<li>연속 공리: 직선에 구멍이 없음을 보장. (유클리드 원론 1권 명제 1에서
+두 원이 실제로 교차한다는 보장은 이 공리가 있어야 성립함)</li>
+</ol>
+<p>평면 가정이 무너지고 곡면이나 우주 시공간을 다룰 때는 평행선 공준을
+버리는게 비유클리드 기하학.</p>
+<h4 id="거리공간-공리계">거리공간 공리계</h4>
+<p>아까 벡터 노름을 다루면서 세 가지 성질을 만족하는게 거리의 일반화된
+개념이라고 이야기했다. 언제나 0보다 크고, 절대동차성과 삼각부등식을
+만족하는 것.<br />
+이와 비슷하게 거리를 우리가 아는 것과 다른 것으로 정의할 수도 있다.</p>
+<p><img
+src="../assets/images/about-undergraduate-axioms/%ED%83%9D%EC%8B%9C%EA%B1%B0%EB%A6%AC%EC%9B%90.png"
+alt="택시거리원" /><br />
+택시 거리란 간단하게 말해서 <span
+class="math inline">\(L(p,q)=|(x_p-x_q)|+|(y_p-y_q)|\)</span>인
+거리이다.<br />
+택시가 격자로 된 도시를 돌아다닐 때 거리라고 해서 택시 거리임.<br />
+이는 실제 물리적 거리를 다룰 수도 있지만, 두 원소의 비유사도를 다루는
+핵심으로 쓰인다.<br />
+특히 데이터 간 유사도를 다루는 추천시스템/KNN 알고리즘에서 유클리드
+거리보다 이상치에 덜 반응해서 자주 쓰인다.</p>
+<p>어떤 대상을 ’거리’로 정의하려면 일반적인 유클리드 거리의 성질을 일부
+제거한 다음 세 가지 공리만 만족하면 된다. 이에 맞게 택시 거리 , 체비쇼프
+거리 등 다양한 거리가 존재한다.<br />
+* 비음수성 및 식별성: <span class="math inline">\(d(x, y) \ge 0\)</span>
+이며 <span class="math inline">\(d(x, y) = 0 \iff x = y\)</span><br />
+* 대칭성: <span class="math inline">\(d(x, y) = d(y, x)\)</span><br />
+* 삼각부등식: <span class="math inline">\(d(x, z) \le d(x, y) + d(y,
+z)\)</span></p>
+<h4 id="위상공간-공리">위상공간 공리</h4>
+<p>흔히 ’머그컵=도넛’으로 설명되는 위상수학 역시 그 특징은 집합에 대한
+공리적으로 정의되어 있다.<br />
+간단히 위상수학의 개념들에 대해 알아보자. 위상수학의 개념들은 기본적으로
+해석학의 개념이 확장된 것이기 때문에 동일한 개념이 다른 언어로
+등장함.</p>
+<blockquote>
+<p>집합 <span class="math inline">\(X\)</span> 와 부분집합족 <span
+class="math inline">\(\mathcal{T} \subseteq \mathcal{P}(X)\)</span> 가
+다음 세 공리를 만족할 때 <span class="math inline">\((X,
+\mathcal{T})\)</span> 를 위상공간 , <span
+class="math inline">\(\mathcal{T}\)</span> 의 원소를 열린집합이라고
+한다.<br />
+1) <span class="math inline">\(\emptyset \in \mathcal{T}\)</span>, <span
+class="math inline">\(X \in \mathcal{T}\)</span>.<br />
+2) 임의의 열린집합들의 합집합은 열린집합.<br />
+3) 유한 개의 열린집합들의 교집합은 열린집합.</p>
+</blockquote>
+<ul>
+<li>닫힌집합 (Closed Set): 여집합 <span class="math inline">\(X
+\setminus F\)</span> 가 열린집합인 집합 <span
+class="math inline">\(F\)</span>.<br />
+드 모르간 법칙에 의해 임의의 교집합과 유한 합집합에 대해 닫혀
+있다.<br />
+(*열린집합과 닫힌집합은 서로 반대말이 아님!)</li>
+<li>기저 (Basis): 모든 열린집합을 합집합으로 조립해 낼 수 있는 기본
+열린집합들의 모임.<br />
+ex)실수 직선 <span class="math inline">\(\mathbb{R}\)</span> 에서
+열린구간 <span class="math inline">\((a, b)\)</span></li>
+</ul>
+<p>공리적 정의를 읽고 나면 이게 무슨 말인지 잘 이해가 안되는데<br />
+실수 해석학의 열린구간 닫힌구간과 비슷하다.</p>
+<p><img
+src="../assets/images/about-undergraduate-axioms/%EC%97%B4%EB%A6%B0%EC%A7%91%ED%95%A9%EB%8B%AB%ED%9E%8C%EC%A7%91%ED%95%A9.png"
+alt="열린집합닫힌집합" /><br />
+열린집합은 경계를 포함하지 않는다. 이 때문에 집합 안에 어떤 점을 잡아도
+그 ’근방’이 존재한다는 매우 중요한 특징을 가진다.</p>
+<p>아까 열림과 닫힘은 반댓말이 아니라고 했는데, 구체적으로 둘은
+배반관계가 아니다. 열려있고 닫혀있는 공간, 혹은 열려있지도 닫혀있지도
+않은 공간도 존재한다.<br />
+예컨대, 실수체에서 <span class="math inline">\(\empty,
+\mathbb{R}\)</span> 은 공리상 열린집합이며, 둘은 서로의 여집합인데 둘 다
+열려있으니까 또한 닫혀있다.<br />
+이처럼 전체집합과 공집합은 언제나 열려있고 닫혀있음.<br />
+또한 <span class="math inline">\([1,2)\)</span> 처럼 열려있지도 않고
+닫혀있지도 않은 집합도 실수체에 존재함.</p>
+<p>여기까지 하면 이런 생각이 들 수 있는데<br />
+‘오 그러면 실수체는 <span class="math inline">\(\empty,
+\mathbb{R}\)</span> 외에는 열리고 닫힌 집합이 없겠네요? <span
+class="math inline">\((a,b)\)</span> 의 여집합은 <span
+class="math inline">\((-\infty, a] \cup [b, \infty)\)</span>
+니까?’<br />
+그렇다. 위처럼 구간이 나누어지면 각각의 구간이 다 열려있어야 열려있는
+구간임.<br />
+그렇다면 모든 집합에서도 이게 성립할까?<br />
+예컨대 <span class="math inline">\(X=(0,1)\cup (2,3)\)</span> 에서는
+<span class="math inline">\((0,1)\)</span> 과 <span
+class="math inline">\((2,3)\)</span> 은 열려있는 동시에 닫혀있는
+집합이다. 즉 집합의 구성에 따라 다 그런 건 아니라는 것.<br />
+실수체처럼 안에 빈 구간이 없는 집합을 연결 집합이라고 하며,
+위상수학에서는 이를 공집합과 전체집합 외에 열려있고 닫혀있는 집합이 없는
+집합으로 정의한다.<br />
+이 이상의 내용은 위상수학 책에서…</p>
+<h5 id="위상수학에서의-위치-관계">위상수학에서의 위치 관계</h5>
+<p>위상수학에서는 위치 관계 표현에 거리함수를 사용하지 않는다. 대신
+열린집합의 포함 관계로 위치 개념을 표현함. 어려워 보이지만 경계에 붙었냐
+떨어졌냐로 생각하면 쉽다.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>개념</th>
+<th>기호</th>
+<th>공리적 정의</th>
+<th>직관적 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>내부 (Interior)</td>
+<td><span class="math inline">\(A^\circ\)</span></td>
+<td><span class="math inline">\(A\)</span> 에 포함되는 가장 큰
+열린집합</td>
+<td><span class="math inline">\(A\)</span> 의 순수 안쪽 영역</td>
+</tr>
+<tr>
+<td>폐포 (Closure)</td>
+<td><span class="math inline">\(\overline{A}\)</span></td>
+<td><span class="math inline">\(A\)</span> 를 포함하는 가장 작은
+닫힌집합</td>
+<td><span class="math inline">\(A\)</span> 에 껍질(경계)까지 붙인
+집합</td>
+</tr>
+<tr>
+<td>경계 (Boundary)</td>
+<td><span class="math inline">\(\partial A\)</span></td>
+<td><span class="math inline">\(\overline{A} \setminus
+A^\circ\)</span></td>
+<td>모든 열린 근방이 <span class="math inline">\(A\)</span> 와 <span
+class="math inline">\(A^c\)</span> 를 모두 만나는 점들</td>
+</tr>
+<tr>
+<td>극한점 (Limit Point)</td>
+<td><span class="math inline">\(A&#39;\)</span></td>
+<td>점 <span class="math inline">\(x\)</span> 의 모든 열린 근방이 <span
+class="math inline">\(x\)</span> 외의 <span
+class="math inline">\(A\)</span> 원소를 포함</td>
+<td><span class="math inline">\(A\)</span> 의 원소들이 무한히 다가갈 수
+있는 점</td>
+</tr>
+</tbody>
+</table>
+<h3 id="르벡-적분과-측도-확률론">르벡 적분과 측도, 확률론</h3>
+<p>측도는 길이, 넓이, 부피, 확률 같은 집합의 ’크기’를 모순 없이 일반화한
+것이다. 어떤 집합에 대해 측정 가능한 부분집합의 모임을 시그마 대수(<span
+class="math inline">\(\mathcal{F}\)</span>)라고 하며, <span
+class="math inline">\((X, \mathcal{F})\)</span>를 가측공간이라고
+한다.<br />
+여기에 조건을 만족하는 함수(측도)를 넣으면 측도공간 <span
+class="math inline">\((X, \mathcal{F}, \mu)\)</span> 이 되며, 측도를
+통해 집합의 크기를 측정하는 것.</p>
+<h4 id="시그마-대수-공리">시그마 대수 공리</h4>
+<p>집합 <span class="math inline">\(X\)</span> 의 아무 부분집합이나
+크기를 부여하려 하면 선택공리에 의해 비탈리 집합* 같은 비가측 집합이
+발생하여 모순이 생김. 따라서 크기를 잴 수 있는 부분집합의 모임 <span
+class="math inline">\(\mathcal{F}\)</span> 를 다음 세 공리로
+제한한다.<br />
+&gt;1. 전체집합 포함: <span class="math inline">\(X \in
+\mathcal{F}\)</span><br />
+&gt;2. 여집합에 대해 닫힘: <span class="math inline">\(A \in
+\mathcal{F}\to A^c \in \mathcal{F}\)</span><br />
+&gt;3. 가산 합집합에 대해 닫힘: <span class="math inline">\(A_1, A_2,
+\dots \in \mathcal{F}\to \bigcup_{n=1}^{\infty} A_n \in
+\mathcal{F}\)</span></p>
+<h4 id="측도-공리">측도 공리</h4>
+<p>시그마 대수 <span class="math inline">\(\mathcal{F}\)</span> 의
+원소에 크기를 대응시키는 함수 <span class="math inline">\(\mu :
+\mathcal{F} \to [0, \infty]\)</span> 가 아래 세 공리를 만족할 때
+측도라고 한다.<br />
+&gt;1. 비음성: 모든 <span class="math inline">\(A \in
+\mathcal{F}\)</span> 에 대해 <span class="math inline">\(\mu(A) \ge
+0\)</span><br />
+&gt;2. 공집합의 크기: <span class="math inline">\(\mu(\emptyset) =
+0\)</span><br />
+&gt;3. 가산 가법성: 서로소인 <span class="math inline">\(A_1, A_2, \dots
+\in \mathcal{F}\)</span> 에 대해 <span
+class="math inline">\(\displaystyle \mu\left(\bigcup_{n=1}^{\infty}
+A_n\right) = \sum_{n=1}^{\infty} \mu(A_n)\)</span></p>
+<p>아래 글을 참고하면 도움이 된다.<br />
+https://www.math.ucdavis.edu/~hunter/measure_theory/measure_notes_ch1.pdf</p>
+<h4 id="르벡-적분">르벡 적분</h4>
+<p><img
+src="../assets/images/about-undergraduate-axioms/%EB%A6%AC%EB%A7%8C%EB%A5%B4%EB%B2%A1%EC%A0%81%EB%B6%84.png"
+alt="리만적분르벡적분" /><br />
+우리가 아는 리만 적분은 정의역(가로축)을 잘게 쪼개어 직사각형 넓이를
+합하는 방식이다.<br />
+실수체 내의 함수에서는 저걸로 넓이를 표현하지만, 정의역이 다양한 대수적
+구조로 확장됨에 따라 이걸 기준으로 영역을 쪼개는게 어려워짐.<br />
+그래서 르벡 적분은 공역(세로축)을 쪼개어 각 함숫값에 해당하는 정의역
+집합의 측도를 곱해 합한다.<br />
+표준적인 측도는 집합의 크기를 <span
+class="math inline">\([0,\infty]\)</span>로 정의하며, <span
+class="math inline">\([-\infty, \infty]\)</span>를 쓰는 부호 측도나 복소
+측도, 벡터 측도 등도 쓰이지만 기본적으로 세로축 연산을 위해 정의한다고
+보면 된다. 정의역이 무엇이건 높이와 크기의 곱이 복소수 범위 내로
+환산되어 적분이 가능해짐.</p>
+<h4 id="확률론에서의-측도">3. 확률론에서의 측도</h4>
+<p>여타 수학과 전공수업과 다르게, 학부 확률론 수업에서는 확률이 뭔지에
+대해 다루지 않는다. 고등학교 수준의 정의를 그대로 써서 적분으로 정의된
+연속확률변수를 다루는게 주.<br />
+그 이유는 확률에 대한 정의를 제대로 알려면 학부 고급 내지는 대학원
+수준의 지식(위에서 언급된 것들)이 필요하기 때문.</p>
+<p>측도의 관점에서 다루는 확률이란 전체 측도가 <span
+class="math inline">\(1\)</span>(<span class="math inline">\(P(\Omega) =
+1\)</span>) 인 특수한 측도공간 <span class="math inline">\((\Omega,
+\mathcal{F}, P)\)</span>이다.<br />
+확률론의 언어로 표본공간 <span class="math inline">\(\Omega\)</span>
+위의 확률 측도 <span class="math inline">\(P\)</span> 를 확률변수 <span
+class="math inline">\(X\)</span> 를 통해 실수선 <span
+class="math inline">\(\mathbb{R}\)</span> 위로 옮긴 확률분포(분포 측도)
+<span class="math inline">\(\mu_X(B) = P(X \in B)\)</span> 를 다루며,
+이는 분포에 따라 기존 측도의 조합으로 만들어짐.<br />
+이 기준에 맞게 확률의 측도를 정리한게 콜모고로프 3공리이다.</p>
+<blockquote>
+<p>표본공간 <span class="math inline">\(\Omega\)</span> 와 그 위의
+시그마 대수 <span class="math inline">\(\mathcal{F}\)</span> 에 대해,
+함수 <span class="math inline">\(P : \mathcal{F} \to \mathbb{R}\)</span>
+가 다음 3가지 공리를 만족할 때 확률 측도라 한다.<br />
+1. 비음성: 모든 사건 <span class="math inline">\(A \in
+\mathcal{F}\)</span> 에 대해 <span class="math inline">\(P(A) \ge
+0\)</span><br />
+2. 정규화: 표본공간 전체의 확률은 <span class="math inline">\(P(\Omega)
+= 1\)</span><br />
+3. 가산 가법성: 서로 배반(서로소)인 사건열 <span
+class="math inline">\(A_1, A_2, \dots \in \mathcal{F}\)</span> 에 대해
+다음이 성립<span class="math display">\[P\left( \bigcup_{n=1}^{\infty}
+A_n \right) = \sum_{n=1}^{\infty} P(A_n)\]</span></p>
+</blockquote>
+<h5 id="왜-측도로-확률을-정의하는가">왜 측도로 확률을 정의하는가?</h5>
+<p>일단 <span class="math inline">\(\infty\)</span> 에 대한 이해가
+필요하다. 해석학의 무한과 측도론의 무한은 그 의미가 다름.<br />
+해석학에서 무한이란 무한히 다가가는 상태임. 즉 숫자가 아니고 기호로
+사용되는 것. 따라서 함수가 다루는 대상이 아님. 부정형이라는 것도 무한이
+숫자가 아니고 상태 기호이기 때문에 존재함.</p>
+<p>측도론의 무한은 이와 별개의 숫자로 봐야 함. 무한 가산집합도 측도의
+범위에 있기 때문.<br />
+생각해보면 무한이 정의되지 않으면 측도에서 다루는 함수는 정의역이 유한
+집합만 다뤄야된다는건데 말이 안된다.<br />
+따라서 정의에 의해 무한에 0을 곱해도 무한이며 이는 기하적 정의(무한히 긴
+직선 0), 적분 관점(0인 부분은 아무리 무한히 적분해도 0)을 생각하면
+자명하다.</p>
+<ul>
+<li>연속 확률의 역설이라는 게 있다. 구간 <span class="math inline">\([0,
+1]\)</span> 에서 임의의 실수 하나를 뽑을 때 각 개별 점의 확률은 <span
+class="math inline">\(0\)</span> 이지만 전체 확률은 <span
+class="math inline">\(1\)</span>.<br />
+즉 모든 지점에서 넓이가 0인데 적분했더니 길이가 1인 것.<br />
+리만적분으로는 이를 설명할 수 없음.<br />
+측도 개념을 도입하면 위에서 쓴 대로 무한은 또 하나의 숫자가 되고,
+확률변수의 정의역이 어떻게 되던 상관없이 그 크기를 매길 수 있게 된다. 즉
+적분도 가능해진다는 것.</li>
+<li>위의 연속확률의 역설은 <span
+class="math inline">\(\mathbb{R}\)</span>이 불가산집합이기 때문에
+발생함.<br />
+아무 집합이나 표본공간으로 만들어서 확률을 부여하면 확률의 가법성이
+깨짐. 시그마 대수 <span class="math inline">\(\mathcal{F}\)</span> 를
+통해 확률을 부여할 수 있는 ’사건’을 제약한다. ZFC 공리계에서 집합에 대해
+제약을 건 것과 같은 맥락.</li>
+<li>또한, 이 관점에서 보면 이산 확률변수와 연속 확률변수는 서로 다른
+것이 아니다.<br />
+학부 확률론에서는 둘을 아예 별개의 개념처럼 다루는데, 르벡 적분을
+사용하면 확률변수 <span class="math inline">\(X\)</span> 의 기댓값 <span
+class="math inline">\(E[ X]\)</span> 를 $ _{} X , dP$ 로 동일하게 정의
+가능함.</li>
+</ul>
+
+    </article>
+  </main>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('notes-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const initial = saved || (prefersDark ? 'dark' : 'light');
+      root.setAttribute('data-theme', initial);
+      const btn = document.getElementById('themeToggle');
+      function updateLabel() {
+        btn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ 라이트' : '🌙 다크';
+      }
+      updateLabel();
+      btn.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('notes-theme', next);
+        updateLabel();
+      });
+    })();
+  </script>
+</body>
+</html>
