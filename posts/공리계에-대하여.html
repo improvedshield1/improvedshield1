@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>&lt;공리계에 대하여&gt; — Study Notes</title>
+  <title>집합과 ZFC 공리계 — Study Notes</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -253,7 +253,7 @@
   </header>
   <main class="container">
     <div class="post-header">
-      <h1 class="post-title">&lt;공리계에 대하여&gt;</h1>
+      <h1 class="post-title">집합과 ZFC 공리계</h1>
       <div class="post-meta">
         <span class="badge">Markdown</span>
         
@@ -284,8 +284,9 @@
 8개의 ZF공리 +선택 공리(Axiom of Choice)를 만족하는 ZFC
 공리계이다.<br />
 *집합은 무정의 용어임. 점,선을 정의하지 않는 것과 같다. 대신 아래 공리를
-모두 만족하면 집합이라고 본다.<br />
-&gt;1)외연 공리: 두 집합의 원소가 완전히 같으면 두 집합은 같음<br />
+모두 만족하면 집합이라고 본다.</p>
+<blockquote>
+<p>1)외연 공리: 두 집합의 원소가 완전히 같으면 두 집합은 같음<br />
 2)정칙성 공리: 공집합이 아닌 모든 집합 A는 자신과 교집합이 없는 원소를
 가짐<br />
 3)짝 공리: 임의의 두 집합 a,b에 대해 집합 {a,b}가 존재(순서쌍, 함수,
@@ -308,6 +309,7 @@ class="math inline">\(\mathcal{F}\)</span>에 대해, <span
 class="math inline">\(\mathcal{F}\)</span>의 모든 원소가 공집합이
 아니라면 F의 각 원소(집합)마다 그 집합의 원소를 하나씩 뽑는 선택 함수가
 존재한다.</p>
+</blockquote>
 <p>*공집합이 존재한다는 존재공리가 자주 언급되지만 위의 공리들로 증명이
 가능하다. 이 위로 넘어가면 보통 수리논리(기호논리)학으로 철학과에서
 다룸.</p>
@@ -333,12 +335,14 @@ class="math inline">\(A\)</span> 의 원소가 될 자격을 얻음.</li>
 <p>이 문제를 해결하기 위해 등장한 것이 ZFC 공리계. 사실 말이 해결이지
 그냥 역설이 생기거나 맘에 안드는건 집합의 정의에서 빼버렸다고 보면
 된다.<br />
-위의 분류 공리꼴을 다시 살펴보자.<br />
-&gt; 임의의 집합 <span class="math inline">\(X\)</span> 와 성질 <span
+위의 분류 공리꼴을 다시 살펴보자.</p>
+<blockquote>
+<p>임의의 집합 <span class="math inline">\(X\)</span> 와 성질 <span
 class="math inline">\(P\)</span> 에 대해, <span
 class="math inline">\(X\)</span> 의 원소 중 <span
 class="math inline">\(P\)</span> 를 만족하는 것만 모은 부분집합 <span
 class="math inline">\(R = \{x \in X \mid P(x)\}\)</span> 가 존재함.</p>
+</blockquote>
 <ul>
 <li>사실 이 문장보다 중요한건 P만 가지고 아무데나 원소를 긁어다 집합을
 만들수 없다는 것이다. 짝, 합집합, 멱집합, 치환, 무한 공리 등 집합을
@@ -441,9 +445,11 @@ theorem)을 찾아보면 됨.<br />
 집합으로부터 실수체를 완비순서체로 특징화한 다음 거기에서 미적분학이건
 복소해석학이건 하는것이기 때문.<br />
 *완비순서체란 실수체가 완비성과 순서성을 가짐을 의미하는 것이다.</p>
-<p>가장 먼저 하는게 실수체에 대한 정의인데<br />
-&gt;* 일단 체니까 위에서 언급한 체로서의 성질들이 다 통한다.<br />
-&gt;* 또한, 체 안에서의 크기 비교를 위해 양수를 정의한다.(이런 ‘크기
+<p>가장 먼저 하는게 실수체에 대한 정의인데</p>
+<blockquote>
+<ul>
+<li>일단 체니까 위에서 언급한 체로서의 성질들이 다 통한다.</li>
+<li>또한, 체 안에서의 크기 비교를 위해 양수를 정의한다.(이런 ’크기
 비교를 위한 양수 정의’는 함수 집합 등 해석학에서 다루는 다른 대수적
 구조에서도 등장한다.)<br />
 1)실수체의 양수 부분집합 <span class="math inline">\(P\subset
@@ -459,12 +465,12 @@ P\)</span>.(두 양수의 덧셈과 곱셈은 양수)<br />
 이때 부등호 <span class="math inline">\(a&lt;b\)</span> 를 <span
 class="math inline">\(b-a\in P\)</span> 로 정의.<br />
 이렇게 대소관계를 따질 수 있는 체를 순서체라고 한다.<br />
-<em>복소수체는 순서체가 아님.(<span
+*복소수체는 순서체가 아님.(<span
 class="math inline">\(i^2=-1\)</span>이므로 곱셈 닫힘과 삼분법을 동시에
-만족 불가능)<br />
-&gt;</em> 유리수체와 실수체를 구분하는 가장 큰 차이는 완비성 공리이다.
+만족 불가능)</li>
+<li>유리수체와 실수체를 구분하는 가장 큰 차이는 완비성 공리이다.
 교과서에서는 보통 LUBP(Least Upper Bound Principle)라고도 하는데<br />
-’공집합이 아니고 위로 유계인 <span
+‘공집합이 아니고 위로 유계인 <span
 class="math inline">\(\mathbb{R}\)</span> 의 임의의 부분집합 <span
 class="math inline">\(S\)</span> 는 반드시 <span
 class="math inline">\(\mathbb{R}\)</span> 안에 최소상계( <span
@@ -472,7 +478,9 @@ class="math inline">\(\sup S\)</span> )를 가짐.’<br />
 예컨대, 집합 <span class="math inline">\(A = \{ x \in \mathbb{Q} : x^2
 \lt 2 \}\)</span> 는 유리수 내에서 위로 유계이지만, 최소상계인 <span
 class="math inline">\(\sqrt{2}\)</span> 가 <span
-class="math inline">\(\mathbb{Q}\)</span> 에 속하지 않음.</p>
+class="math inline">\(\mathbb{Q}\)</span> 에 속하지 않음.</li>
+</ul>
+</blockquote>
 <p>이 세 가지 공리를 바탕으으로 Archimedean property, 유리수 조밀성,
 단조수렴정리, Bolzano-Weierstrass 등등을 쭉 증명해 나가는 것이다.
 자세한건 해석학 책에서.</p>
