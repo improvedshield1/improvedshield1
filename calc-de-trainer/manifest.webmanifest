@@ -1,0 +1,18 @@
+{
+  "name": "미적분 & 미분방정식 트레이너",
+  "short_name": "미방 트레이너",
+  "description": "초월함수 미분·적분과 미분방정식을 4지선다와 카드 플립 풀이로 연습하는 오프라인 학습 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
