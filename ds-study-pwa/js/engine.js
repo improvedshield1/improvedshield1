@@ -37,8 +37,7 @@ export const ALL_FIXED_PROBLEMS = [
  */
 export function attachChoices(problem, seed = makeRandomSeed()) {
   const rng = createRng(seed);
-  const sameCatPool = FIXED_BY_CAT[problem.category] || ALL_FIXED_PROBLEMS;
-  const choices = buildFourChoices(problem, sameCatPool, rng);
+  const choices = buildFourChoices(problem, rng);
   return {
     ...problem,
     choices

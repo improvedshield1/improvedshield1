@@ -782,7 +782,14 @@ async function registerServiceWorker() {
     return;
   }
   try {
-    await navigator.serviceWorker.register('./sw.js');
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    reg.update();
     statusEl.textContent = navigator.onLine
       ? '✓ 오프라인 학습 준비 완료 (온라인 자동 업데이트)'
       : '⚡ 오프라인 모드로 실행 중';

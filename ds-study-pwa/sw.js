@@ -1,6 +1,6 @@
 // Service Worker: 앱 파일 Network-First, 외부 CDN(KaTeX 등) Cache-First
 
-const APP_CACHE = 'ds-study-app-v3';
+const APP_CACHE = 'ds-study-app-v4';
 const CDN_CACHE = 'ds-study-cdn-v1';
 
 const APP_PRECACHE_URLS = [
@@ -58,9 +58,9 @@ self.addEventListener('fetch', (event) => {
   const isSameOrigin = url.origin === self.location.origin;
 
   if (isSameOrigin) {
-    // 앱 내부 파일: Network-First (온라인 시 자동 업데이트, 오프라인 시 캐시 반환)
+    // 앱 내부 파일: Network-First (HTTP 캐시 우회해 온라인 시 즉시 최신 반영, 오프라인 시 캐시 반환)
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.status === 200) {
             const copy = response.clone();

@@ -213,11 +213,10 @@ export function mutateAnswer(answer, rng) {
 /**
  * 4지선다 생성: 정답 1개 + 현재 문제 기반 오답 3개 (타 문항에서 끌어오지 않음)
  * @param {object} problem - { answer, distractorHints? }
- * @param {Array<object>} _unusedPool - (하위 호환용, 사용하지 않음)
  * @param {function} rng - PRNG 함수
  * @returns {string[]} 길이 4의 보기 배열
  */
-export function buildFourChoices(problem, _unusedPool, rng) {
+export function buildFourChoices(problem, rng) {
   const answer = String(problem.answer).trim();
   const ansNorm = normalize(answer);
   const chosen = [];
