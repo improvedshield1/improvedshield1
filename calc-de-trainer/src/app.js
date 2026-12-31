@@ -1,5 +1,6 @@
 import { generateProblem } from './engine/index.js';
 import { CONCEPT_GUIDES } from './data/conceptGuides.js';
+import { syncQuizBanner, renderQuizBannerSlot } from './ads/adBanner.js';
 import {
   loadSettings,
   saveSettings,
@@ -66,22 +67,37 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+function navigateTo(screen, { replace = false } = {}) {
+  state.screen = screen;
+  state.modal = null;
+  try {
+    if (replace) {
+      history.replaceState({ screen }, '');
+    } else {
+      history.pushState({ screen }, '');
+    }
+  } catch {
+    // history API unavailable
+  }
+  render();
+}
+
 function startCategoryQuiz(category) {
-  state.screen = 'quiz';
   state.category = category;
   state.quizMode = 'normal';
   state.sessionCount = 0;
+  navigateTo('quiz');
   loadNextProblem();
 }
 
 function startWrongReviewQuiz() {
   const wrongs = loadWrongProblems();
   if (wrongs.length === 0) return;
-  state.screen = 'quiz';
   state.quizMode = 'wrong';
   state.reviewQueue = wrongs;
   state.reviewIndex = 0;
   state.sessionCount = 0;
+  navigateTo('quiz');
   loadNextProblem();
 }
 
@@ -95,11 +111,11 @@ function startBookmarkReviewQuiz(startProblemId = null) {
       queue = [...bookmarks.slice(idx), ...bookmarks.slice(0, idx)];
     }
   }
-  state.screen = 'quiz';
   state.quizMode = 'bookmark';
   state.reviewQueue = queue;
   state.reviewIndex = 0;
   state.sessionCount = 0;
+  navigateTo('quiz');
   loadNextProblem();
 }
 
@@ -197,6 +213,12 @@ function handleNextClick() {
 
 function exitApp() {
   state.modal = null;
+  syncQuizBanner(false);
+  // Capacitor 네이티브 앱 환경에서는 즉시 종료
+  if (window.Capacitor?.Plugins?.App?.exitApp) {
+    window.Capacitor.Plugins.App.exitApp();
+    return;
+  }
   state.screen = 'exited';
   render();
   try {
@@ -244,7 +266,7 @@ function renderMenu() {
       <button class="menu-card" data-action="start-quiz" data-category="diff">
         <div>
           <div class="menu-card-title">미분</div>
-          <div class="menu-card-desc">초월함수 · 연쇄법칙 · 곱의 미분법</div>
+          <div class="menu-card-desc">초월함수 · 연쇄 · 곱 · 몫 · 로그 미분법</div>
         </div>
         <span class="badge">정답률 ${stats.byCategory.diff.rate}%</span>
       </button>
@@ -252,7 +274,7 @@ function renderMenu() {
       <button class="menu-card" data-action="start-quiz" data-category="int">
         <div>
           <div class="menu-card-title">적분</div>
-          <div class="menu-card-desc">기본 적분 · 치환 · 부분적분 · 부분분수</div>
+          <div class="menu-card-desc">기본 · 치환 · 부분적분 · 삼각치환 · 부분분수</div>
         </div>
         <span class="badge">정답률 ${stats.byCategory.int.rate}%</span>
       </button>
@@ -260,7 +282,7 @@ function renderMenu() {
       <button class="menu-card" data-action="start-quiz" data-category="ode">
         <div>
           <div class="menu-card-title">미분방정식</div>
-          <div class="menu-card-desc">변수분리 · 선형1계 · 완전 · 2계 · 코시-오일러</div>
+          <div class="menu-card-desc">변수분리 · 선형 · 완전 · 베르누이 · 2계 · 라플라스</div>
         </div>
         <span class="badge">정답률 ${stats.byCategory.ode.rate}%</span>
       </button>
@@ -423,6 +445,8 @@ function renderQuiz() {
         </div>
       </div>
     </div>
+
+    ${renderQuizBannerSlot()}
   `;
 }
 
@@ -761,6 +785,10 @@ function renderModal() {
 }
 
 function render() {
+  const isQuiz = state.screen === 'quiz';
+  appEl.classList.toggle('has-quiz-banner', isQuiz);
+  syncQuizBanner(isQuiz);
+
   if (state.screen === 'home') appEl.innerHTML = renderHome();
   else if (state.screen === 'menu') appEl.innerHTML = renderMenu();
   else if (state.screen === 'quiz') appEl.innerHTML = renderQuiz();
@@ -784,29 +812,19 @@ document.addEventListener('click', (e) => {
 
   switch (action) {
     case 'go-home':
-      state.screen = 'home';
-      state.modal = null;
-      render();
+      navigateTo('home');
       break;
     case 'go-menu':
-      state.screen = 'menu';
-      state.modal = null;
-      render();
+      navigateTo('menu');
       break;
     case 'go-stats':
-      state.screen = 'stats';
-      state.modal = null;
-      render();
+      navigateTo('stats');
       break;
     case 'go-guides':
-      state.screen = 'guides';
-      state.modal = null;
-      render();
+      navigateTo('guides');
       break;
     case 'go-bookmarks':
-      state.screen = 'bookmarks';
-      state.modal = null;
-      render();
+      navigateTo('bookmarks');
       break;
     case 'start-quiz':
       startCategoryQuiz(target.dataset.category);
@@ -899,6 +917,57 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// 안드로이드 / 브라우저 뒤로가기 버튼 대응
+function handleBackNavigation() {
+  if (state.modal) {
+    state.modal = null;
+    renderModal();
+    return true;
+  }
+  if (state.screen === 'quiz') {
+    state.screen = state.quizMode === 'bookmark' ? 'bookmarks' : 'menu';
+    render();
+    return true;
+  }
+  if (['stats', 'guides', 'bookmarks'].includes(state.screen)) {
+    state.screen = 'menu';
+    render();
+    return true;
+  }
+  if (state.screen === 'menu') {
+    state.screen = 'home';
+    render();
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener('popstate', (e) => {
+  if (state.modal) {
+    state.modal = null;
+    renderModal();
+    history.pushState({ screen: state.screen }, '');
+    return;
+  }
+  const prevScreen = e.state?.screen;
+  if (prevScreen) {
+    state.screen = prevScreen;
+    render();
+  } else {
+    handleBackNavigation();
+  }
+});
+
+// Capacitor 네이티브 안드로이드 하드웨어 뒤로가기 대응
+if (window.Capacitor?.Plugins?.App?.addListener) {
+  window.Capacitor.Plugins.App.addListener('backButton', () => {
+    const handled = handleBackNavigation();
+    if (!handled) {
+      exitApp();
+    }
+  });
+}
+
 // PWA Service Worker 등록
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -911,4 +980,4 @@ window.addEventListener('load', () => {
   render();
 });
 
-render();
+navigateTo('home', { replace: true });

@@ -234,4 +234,110 @@ export const diffGenerators = [
       };
     },
   },
+
+  // 4. 몫의 미분법 (e^{ax}/x, ln(x)/x^n)
+  {
+    id: 'diff_quotient_rule',
+    subtypeName: '몫의 미분법',
+    difficulty: 2,
+    generate(rng) {
+      const kind = pick(rng, ['exp_over_x', 'ln_over_xn']);
+
+      if (kind === 'exp_over_x') {
+        const a = randInt(rng, 2, 5);
+        const ans = `\\frac{(${a}x - 1)e^{${a}x}}{x^2}`;
+        return {
+          category: 'diff',
+          subtypeId: 'diff_quotient_rule',
+          subtypeName: '몫의 미분법',
+          difficulty: 2,
+          prompt: '몫의 미분법을 이용하여 다음 함수를 미분하시오.',
+          questionLatex: `\\frac{d}{dx}\\left(\\frac{e^{${a}x}}{x}\\right)`,
+          answerLatex: ans,
+          mistakeCandidates: [
+            `\\frac{(${a}x + 1)e^{${a}x}}{x^2}`,
+            `\\frac{${a}e^{${a}x}}{x^2}`,
+          ],
+          hint: {
+            conceptTitle: '몫의 미분법 (Quotient Rule)',
+            formulaLatex: '\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}',
+            strategy: `u = e^{${a}x}, v = x로 두고 분자를 u'v - uv'로 전개한 뒤 e^{${a}x}로 묶습니다.`,
+          },
+          solutionSteps: [
+            { text: '분자 u와 분모 v의 도함수를 구합니다.', latex: `u = e^{${a}x},\\; u' = ${a}e^{${a}x}, \\quad v = x,\\; v' = 1` },
+            { text: '몫의 미분법 공식에 대입합니다.', latex: `y' = \\frac{${a}e^{${a}x}\\cdot x - e^{${a}x}\\cdot 1}{x^2}` },
+            { text: '분자를 공통인수로 묶어 정리합니다.', latex: `y' = ${ans}` },
+          ],
+        };
+      }
+
+      // ln(x) / x^n -> (1 - n ln x) / x^{n+1}
+      const n = randInt(rng, 1, 4);
+      const den = n === 1 ? 'x' : `x^${n}`;
+      const ans = n === 1
+        ? `\\frac{1 - \\ln x}{x^2}`
+        : `\\frac{1 - ${n}\\ln x}{x^${n + 1}}`;
+      return {
+        category: 'diff',
+        subtypeId: 'diff_quotient_rule',
+        subtypeName: '몫의 미분법',
+        difficulty: 2,
+        prompt: '몫의 미분법을 이용하여 다음 함수를 미분하시오.',
+        questionLatex: `\\frac{d}{dx}\\left(\\frac{\\ln x}{${den}}\\right)`,
+        answerLatex: ans,
+        mistakeCandidates: [
+          n === 1 ? `\\frac{1 + \\ln x}{x^2}` : `\\frac{1 + ${n}\\ln x}{x^${n + 1}}`,
+          n === 1 ? `\\frac{\\ln x - 1}{x^2}` : `\\frac{${n}\\ln x - 1}{x^${n + 1}}`,
+        ],
+        hint: {
+          conceptTitle: '몫의 미분법 (Quotient Rule)',
+          formulaLatex: '\\left(\\frac{u}{v}\\right)\' = \\frac{u\'v - uv\'}{v^2}',
+          strategy: `u = ln x, v = ${den}로 공식에 대입한 뒤 분자·분모를 x^{${n - 1}}로 약분합니다.`,
+        },
+        solutionSteps: [
+          { text: '분자와 분모의 도함수를 구합니다.', latex: `u' = \\frac{1}{x}, \\quad v' = ${n === 1 ? '1' : `${n}x^${n - 1}`}` },
+          { text: '몫의 미분법에 대입합니다.', latex: `y' = \\frac{\\frac{1}{x}\\cdot ${den} - (\\ln x)\\cdot ${n === 1 ? '1' : `${n}x^${n - 1}`}}{x^${2 * n}}` },
+          { text: '공통인수를 약분하여 정리합니다.', latex: `y' = ${ans}` },
+        ],
+      };
+    },
+  },
+
+  // 5. 로그 미분법 (x^{ax})
+  {
+    id: 'diff_logarithmic',
+    subtypeName: '로그 미분법',
+    difficulty: 3,
+    generate(rng) {
+      const a = randInt(rng, 1, 4);
+      const expStr = a === 1 ? 'x' : `${a}x`;
+      const ans = a === 1
+        ? `x^x(\\ln x + 1)`
+        : `${a}x^{${a}x}(\\ln x + 1)`;
+
+      return {
+        category: 'diff',
+        subtypeId: 'diff_logarithmic',
+        subtypeName: '로그 미분법',
+        difficulty: 3,
+        prompt: '로그 미분법을 이용하여 다음 함수를 미분하시오 (x > 0).',
+        questionLatex: `\\frac{d}{dx}\\left(x^{${expStr}}\\right)`,
+        answerLatex: ans,
+        mistakeCandidates: [
+          a === 1 ? `x^x \\ln x` : `${a}x^{${a}x} \\ln x`,
+          a === 1 ? `x \\cdot x^{x-1}` : `${a}x \\cdot x^{${a}x-1}`,
+        ],
+        hint: {
+          conceptTitle: '로그 미분법 (Logarithmic Differentiation)',
+          formulaLatex: '\\ln y = g(x)\\ln f(x) \\implies \\frac{y\'}{y} = (g(x)\\ln f(x))\'',
+          strategy: `밑과 지수에 모두 x가 있으므로 양변에 ln을 취해 ln y = ${expStr} ln x로 만든 뒤 미분합니다.`,
+        },
+        solutionSteps: [
+          { text: '양변에 자연로그 ln을 취합니다.', latex: `\\ln y = ${expStr}\\ln x` },
+          { text: '양변을 x에 대해 미분합니다 (우변은 곱의 미분법).', latex: `\\frac{y'}{y} = ${a}\\ln x + ${expStr}\\cdot\\frac{1}{x} = ${a}(\\ln x + 1)` },
+          { text: `양변에 y = x^{${expStr}}를 곱합니다.`, latex: `y' = ${ans}` },
+        ],
+      };
+    },
+  },
 ];

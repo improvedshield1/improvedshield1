@@ -1,11 +1,14 @@
-const CACHE_NAME = 'calc-de-trainer-v2';
+const CACHE_NAME = 'calc-de-trainer-v3';
 const APP_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
   './icon.svg',
+  './icon-512.png',
+  './privacy.html',
   './src/app.js',
+  './src/ads/adBanner.js',
   './src/store/storage.js',
   './src/data/fixedDatasets.js',
   './src/data/conceptGuides.js',

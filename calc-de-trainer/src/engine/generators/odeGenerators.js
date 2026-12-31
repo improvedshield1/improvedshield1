@@ -279,4 +279,131 @@ export const odeGenerators = [
       };
     },
   },
+
+  // 6. 베르누이 방정식 (y' + a y = a*k * y^2 -> v = y^{-1} 역설계)
+  {
+    id: 'ode_bernoulli',
+    subtypeName: '베르누이 방정식',
+    difficulty: 3,
+    generate(rng) {
+      const a = randInt(rng, 1, 4);
+      const k = randInt(rng, 1, 4);
+      const rhsCoef = a * k;
+      const pTerm = a === 1 ? 'y' : `${a}y`;
+      const aExp = a === 1 ? '' : `${a}`;
+      const ans = `y = \\frac{1}{${k} + Ce^{${aExp}x}}`;
+
+      return {
+        category: 'ode',
+        subtypeId: 'ode_bernoulli',
+        subtypeName: '베르누이 방정식',
+        difficulty: 3,
+        prompt: '베르누이 치환을 이용하여 다음 미분방정식의 일반해를 구하시오.',
+        questionLatex: `\\frac{dy}{dx} + ${pTerm} = ${rhsCoef === 1 ? '' : rhsCoef}y^2`,
+        answerLatex: ans,
+        mistakeCandidates: [
+          `y = \\frac{1}{${k} + Ce^{-${aExp}x}}`,
+          `y = ${k} + Ce^{${aExp}x}`,
+        ],
+        hint: {
+          conceptTitle: '베르누이 방정식 (n = 2)',
+          formulaLatex: 'v = y^{1-n} = y^{-1} \\implies v\' = -y^{-2}y\'',
+          strategy: '양변을 y²으로 나눈 뒤 v = y^{-1}로 치환하면 선형 1계 방정식 v\' - av = -ak가 됩니다.',
+        },
+        solutionSteps: [
+          { text: '양변을 y²으로 나누고 v = y^{-1}로 치환합니다.', latex: `y^{-2}y' + ${a}y^{-1} = ${rhsCoef} \\implies -v' + ${a}v = ${rhsCoef}` },
+          { text: '표준형 선형 1계 방정식으로 정리합니다.', latex: `v' - ${a === 1 ? '' : a}v = -${rhsCoef}` },
+          { text: `적분인자 μ(x) = e^{-${aExp}x}를 곱해 적분합니다.`, latex: `(e^{-${aExp}x}v)' = -${rhsCoef}e^{-${aExp}x} \\implies v = ${k} + Ce^{${aExp}x}` },
+          { text: 'y = 1/v 로 되돌립니다.', latex: ans },
+        ],
+      };
+    },
+  },
+
+  // 7. 2계 비제차 미정계수법 (특수해 y_p 역설계)
+  {
+    id: 'ode_undetermined',
+    subtypeName: '2계 미정계수법',
+    difficulty: 3,
+    generate(rng) {
+      // y'' - 3y' + 2y = g(x) 형태 (근 r=1, 2 고정 -> k=3,4,-1,-2 등 비중복 깔끔)
+      const r1 = 1;
+      const r2 = 2;
+      const k = pick(rng, [-2, -1, 3, 4]);
+      const A = nonZeroInt(rng, -3, 3);
+      // L[A e^{kx}] = A (k^2 - 3k + 2) e^{kx}
+      const factor = k * k - 3 * k + 2;
+      const rhs = A * factor;
+      const kExp = k === 1 ? '' : k === -1 ? '-' : `${k}`;
+      const ans = `y_p = ${A === 1 ? '' : A === -1 ? '-' : A}e^{${kExp}x}`;
+
+      return {
+        category: 'ode',
+        subtypeId: 'ode_undetermined',
+        subtypeName: '2계 미정계수법',
+        difficulty: 3,
+        prompt: '미정계수법을 이용하여 다음 방정식의 특수해 y_p를 구하시오.',
+        questionLatex: `y'' - 3y' + 2y = ${rhs === 1 ? '' : rhs === -1 ? '-' : rhs}e^{${kExp}x}`,
+        answerLatex: ans,
+        mistakeCandidates: [
+          `y_p = ${rhs}e^{${kExp}x}`,
+          `y_p = ${-A === 1 ? '' : -A === -1 ? '-' : -A}e^{${kExp}x}`,
+        ],
+        hint: {
+          conceptTitle: '미정계수법 (Undetermined Coefficients)',
+          formulaLatex: 'y_p = A e^{kx} \\implies A(k^2 - 3k + 2)e^{kx} = g(x)',
+          strategy: `특성근은 r = ${r1}, ${r2}이고 지수 k = ${k}는 중복되지 않으므로 y_p = Ae^{${kExp}x}를 대입해 A를 구합니다.`,
+        },
+        solutionSteps: [
+          { text: '특성방정식의 근을 확인합니다 (중복 여부 체크).', latex: `r^2 - 3r + 2 = (r-1)(r-2) = 0 \\implies r = 1, 2 \\;(\\neq ${k})` },
+          { text: `특수해를 y_p = Ae^{${kExp}x}로 가정해 대입합니다.`, latex: `A(${k}^2 - 3(${k}) + 2)e^{${kExp}x} = ${rhs}e^{${kExp}x}` },
+          { text: '계수를 비교해 A를 구합니다.', latex: `${factor}A = ${rhs} \\implies A = ${A} \\implies ${ans}` },
+        ],
+      };
+    },
+  },
+
+  // 8. 라플라스 변환 IVP (y' + a y = b e^{kt}, y(0) = y0 역설계)
+  {
+    id: 'ode_laplace_ivp',
+    subtypeName: '라플라스 변환 IVP',
+    difficulty: 3,
+    generate(rng) {
+      const a = randInt(rng, 1, 4);
+      const k = randInt(rng, 1, 4);
+      const m = randInt(rng, 1, 3);
+      const c1 = randInt(rng, 1, 4);
+      // 해: y(t) = c1 e^{-at} + m e^{kt} => y(0) = c1 + m, y' + ay = m(k+a)e^{kt}
+      const y0 = c1 + m;
+      const b = m * (k + a);
+      const aExp = a === 1 ? '' : `${a}`;
+      const kExp = k === 1 ? '' : `${k}`;
+      const ans = `y(t) = ${c1 === 1 ? '' : c1}e^{-${aExp}t} + ${m === 1 ? '' : m}e^{${kExp}t}`;
+
+      return {
+        category: 'ode',
+        subtypeId: 'ode_laplace_ivp',
+        subtypeName: '라플라스 변환 IVP',
+        difficulty: 3,
+        prompt: '라플라스 변환을 이용하여 다음 초기값 문제의 해를 구하시오.',
+        questionLatex: `y' + ${a === 1 ? '' : a}y = ${b === 1 ? '' : b}e^{${kExp}t}, \\quad y(0) = ${y0}`,
+        answerLatex: ans,
+        mistakeCandidates: [
+          `y(t) = ${y0}e^{-${aExp}t} + ${m === 1 ? '' : m}e^{${kExp}t}`,
+          `y(t) = ${c1 === 1 ? '' : c1}e^{${aExp}t} + ${m === 1 ? '' : m}e^{-${kExp}t}`,
+        ],
+        hint: {
+          conceptTitle: '라플라스 변환 IVP 풀이',
+          formulaLatex: '\\mathcal{L}\\{y\'\\} = sY(s) - y(0), \\quad \\mathcal{L}\\{e^{kt}\\} = \\frac{1}{s-k}',
+          strategy: '양변을 변환해 Y(s)를 정리한 뒤 부분분수로 분해하여 역라플라스 변환합니다.',
+        },
+        solutionSteps: [
+          { text: '양변에 라플라스 변환을 적용합니다.', latex: `sY - ${y0} + ${a}Y = \\frac{${b}}{s - ${k}}` },
+          { text: 'Y(s)에 대해 정리합니다.', latex: `Y(s) = \\frac{${y0}}{s + ${a}} + \\frac{${b}}{(s + ${a})(s - ${k})}` },
+          { text: '부분분수로 분해합니다.', latex: `Y(s) = \\frac{${c1}}{s + ${a}} + \\frac{${m}}{s - ${k}}` },
+          { text: '역라플라스 변환을 적용합니다.', latex: ans },
+        ],
+      };
+    },
+  },
 ];

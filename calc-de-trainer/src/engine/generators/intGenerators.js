@@ -182,36 +182,184 @@ export const intGenerators = [
     },
   },
 
-  // 3. 부분적분법 (로다삼지: ∫ x e^{ax} dx)
+  // 3. 부분적분법 (로다삼지: x e^{ax}, x sin(ax), x^n ln x)
   {
     id: 'int_by_parts',
     subtypeName: '부분적분법 (로다삼지)',
     difficulty: 2,
     generate(rng) {
-      const a = randInt(rng, 2, 5);
-      const ans = `\\frac{1}{${a}}x e^{${a}x} - \\frac{1}{${a * a}}e^{${a}x} + C`;
+      const kind = pick(rng, ['x_exp', 'x_sin', 'xn_ln']);
 
+      if (kind === 'x_exp') {
+        const a = randInt(rng, 2, 5);
+        const ans = `\\frac{1}{${a}}x e^{${a}x} - \\frac{1}{${a * a}}e^{${a}x} + C`;
+        return {
+          category: 'int',
+          subtypeId: 'int_by_parts',
+          subtypeName: '부분적분법 (로다삼지)',
+          difficulty: 2,
+          prompt: '부분적분법을 이용하여 다음 부정적분을 구하시오.',
+          questionLatex: `\\int x e^{${a}x}\\,dx`,
+          answerLatex: ans,
+          mistakeCandidates: [
+            `\\frac{1}{${a}}x e^{${a}x} + \\frac{1}{${a * a}}e^{${a}x} + C`,
+            `${a}x e^{${a}x} - ${a * a}e^{${a}x} + C`,
+          ],
+          hint: {
+            conceptTitle: '부분적분법 (로·다·삼·지)',
+            formulaLatex: '\\int u v\'\\,dx = uv - \\int u\'v\\,dx',
+            strategy: `로·다·삼·지 순서에 따라 다항함수 u = x를 미분하고, 지수함수 v' = e^{${a}x}를 적분합니다.`,
+          },
+          solutionSteps: [
+            { text: '로·다·삼·지 우선순위에 따라 u와 v\'를 설정합니다.', latex: `u = x,\\; u' = 1, \\quad v' = e^{${a}x},\\; v = \\frac{1}{${a}}e^{${a}x}` },
+            { text: '부분적분 공식 uv - ∫u\'v dx에 대입합니다.', latex: `\\frac{1}{${a}}x e^{${a}x} - \\int \\frac{1}{${a}}e^{${a}x}\\,dx` },
+            { text: '남은 지수함수 적분을 마무리합니다.', latex: `= ${ans}` },
+          ],
+        };
+      }
+
+      if (kind === 'x_sin') {
+        const a = randInt(rng, 2, 5);
+        const ans = `-\\frac{1}{${a}}x\\cos(${a}x) + \\frac{1}{${a * a}}\\sin(${a}x) + C`;
+        return {
+          category: 'int',
+          subtypeId: 'int_by_parts',
+          subtypeName: '부분적분법 (로다삼지)',
+          difficulty: 2,
+          prompt: '부분적분법을 이용하여 다음 부정적분을 구하시오.',
+          questionLatex: `\\int x\\sin(${a}x)\\,dx`,
+          answerLatex: ans,
+          mistakeCandidates: [
+            `-\\frac{1}{${a}}x\\cos(${a}x) - \\frac{1}{${a * a}}\\sin(${a}x) + C`,
+            `\\frac{1}{${a}}x\\cos(${a}x) + \\frac{1}{${a * a}}\\sin(${a}x) + C`,
+          ],
+          hint: {
+            conceptTitle: '부분적분법 (다항 × 삼각)',
+            formulaLatex: '\\int u v\'\\,dx = uv - \\int u\'v\\,dx',
+            strategy: `다항함수 u = x를 미분하고, 삼각함수 v' = sin(${a}x)를 적분합니다. 부호에 주의하세요!`,
+          },
+          solutionSteps: [
+            { text: 'u와 v\'를 설정합니다.', latex: `u = x,\\; u' = 1, \\quad v' = \\sin(${a}x),\\; v = -\\frac{1}{${a}}\\cos(${a}x)` },
+            { text: '부분적분 공식에 대입합니다.', latex: `-\\frac{1}{${a}}x\\cos(${a}x) + \\int \\frac{1}{${a}}\\cos(${a}x)\\,dx` },
+            { text: 'cos 적분을 마무리합니다.', latex: `= ${ans}` },
+          ],
+        };
+      }
+
+      // x^n ln x
+      const n = randInt(rng, 1, 3);
+      const p = n + 1;
+      const xPow = n === 1 ? 'x' : `x^${n}`;
+      const ans = `\\frac{1}{${p}}x^${p}\\ln x - \\frac{1}{${p * p}}x^${p} + C`;
       return {
         category: 'int',
         subtypeId: 'int_by_parts',
         subtypeName: '부분적분법 (로다삼지)',
         difficulty: 2,
         prompt: '부분적분법을 이용하여 다음 부정적분을 구하시오.',
-        questionLatex: `\\int x e^{${a}x}\\,dx`,
+        questionLatex: `\\int ${xPow}\\ln x\\,dx`,
         answerLatex: ans,
         mistakeCandidates: [
-          `\\frac{1}{${a}}x e^{${a}x} + \\frac{1}{${a * a}}e^{${a}x} + C`,
-          `${a}x e^{${a}x} - ${a * a}e^{${a}x} + C`,
+          `\\frac{1}{${p}}x^${p}\\ln x + \\frac{1}{${p * p}}x^${p} + C`,
+          `\\frac{1}{${p}}x^${p}\\ln x - \\frac{1}{${p}}x^${p} + C`,
         ],
         hint: {
-          conceptTitle: '부분적분법 (로·다·삼·지)',
+          conceptTitle: '부분적분법 (로그 × 다항)',
           formulaLatex: '\\int u v\'\\,dx = uv - \\int u\'v\\,dx',
-          strategy: `로·다·삼·지 순서에 따라 다항함수 u = x를 미분하고, 지수함수 v' = e^{${a}x}를 적분합니다.`,
+          strategy: `로·다·삼·지 1순위인 로그함수 u = ln x를 미분하고, v' = ${xPow}를 적분합니다.`,
         },
         solutionSteps: [
-          { text: '로·다·삼·지 우선순위에 따라 u와 v\'를 설정합니다.', latex: `u = x,\\; u' = 1, \\quad v' = e^{${a}x},\\; v = \\frac{1}{${a}}e^{${a}x}` },
-          { text: '부분적분 공식 uv - ∫u\'v dx에 대입합니다.', latex: `\\frac{1}{${a}}x e^{${a}x} - \\int \\frac{1}{${a}}e^{${a}x}\\,dx` },
-          { text: '남은 지수함수 적분을 마무리합니다.', latex: `= ${ans}` },
+          { text: '로그함수를 u, 다항함수를 v\'로 둡니다.', latex: `u = \\ln x,\\; u' = \\frac{1}{x}, \\quad v' = ${xPow},\\; v = \\frac{1}{${p}}x^${p}` },
+          { text: '부분적분 공식에 대입합니다.', latex: `\\frac{1}{${p}}x^${p}\\ln x - \\int \\frac{1}{${p}}x^${n}\\,dx` },
+          { text: '남은 다항식 적분을 계산합니다.', latex: `= ${ans}` },
+        ],
+      };
+    },
+  },
+
+  // 4. 삼각함수 반각공식 & 역삼각 치환 적분
+  {
+    id: 'int_trig_power_sub',
+    subtypeName: '삼각 적분 · 반각공식',
+    difficulty: 2,
+    generate(rng) {
+      const a = randInt(rng, 2, 5);
+      const kind = pick(rng, ['sin2', 'cos2', 'arcsin_a']);
+
+      if (kind === 'sin2') {
+        const ans = `\\frac{x}{2} - \\frac{\\sin(${2 * a}x)}{${4 * a}} + C`;
+        return {
+          category: 'int',
+          subtypeId: 'int_trig_power_sub',
+          subtypeName: '삼각 적분 · 반각공식',
+          difficulty: 2,
+          prompt: '반각공식을 이용하여 다음 부정적분을 구하시오.',
+          questionLatex: `\\int \\sin^2(${a}x)\\,dx`,
+          answerLatex: ans,
+          mistakeCandidates: [
+            `\\frac{x}{2} + \\frac{\\sin(${2 * a}x)}{${4 * a}} + C`,
+            `\\frac{x}{2} - \\frac{\\sin(${2 * a}x)}{${2 * a}} + C`,
+          ],
+          hint: {
+            conceptTitle: '삼각함수 반각공식 (sin²)',
+            formulaLatex: '\\sin^2(\\theta) = \\frac{1 - \\cos(2\\theta)}{2}',
+            strategy: `sin²(${a}x)를 (1 - cos(${2 * a}x))/2 로 바꾼 뒤 항별로 적분합니다.`,
+          },
+          solutionSteps: [
+            { text: '반각공식을 적용해 차수를 낮춥니다.', latex: `\\int \\frac{1 - \\cos(${2 * a}x)}{2}\\,dx` },
+            { text: '항별로 적분합니다.', latex: `= ${ans}` },
+          ],
+        };
+      }
+
+      if (kind === 'cos2') {
+        const ans = `\\frac{x}{2} + \\frac{\\sin(${2 * a}x)}{${4 * a}} + C`;
+        return {
+          category: 'int',
+          subtypeId: 'int_trig_power_sub',
+          subtypeName: '삼각 적분 · 반각공식',
+          difficulty: 2,
+          prompt: '반각공식을 이용하여 다음 부정적분을 구하시오.',
+          questionLatex: `\\int \\cos^2(${a}x)\\,dx`,
+          answerLatex: ans,
+          mistakeCandidates: [
+            `\\frac{x}{2} - \\frac{\\sin(${2 * a}x)}{${4 * a}} + C`,
+            `\\frac{x}{2} + \\frac{\\sin(${2 * a}x)}{${2 * a}} + C`,
+          ],
+          hint: {
+            conceptTitle: '삼각함수 반각공식 (cos²)',
+            formulaLatex: '\\cos^2(\\theta) = \\frac{1 + \\cos(2\\theta)}{2}',
+            strategy: `cos²(${a}x)를 (1 + cos(${2 * a}x))/2 로 바꾼 뒤 항별로 적분합니다.`,
+          },
+          solutionSteps: [
+            { text: '반각공식을 적용해 차수를 낮춥니다.', latex: `\\int \\frac{1 + \\cos(${2 * a}x)}{2}\\,dx` },
+            { text: '항별로 적분합니다.', latex: `= ${ans}` },
+          ],
+        };
+      }
+
+      // 1 / sqrt(a^2 - x^2) -> arcsin(x/a) + C
+      const ans = `\\arcsin\\left(\\frac{x}{${a}}\\right) + C`;
+      return {
+        category: 'int',
+        subtypeId: 'int_trig_power_sub',
+        subtypeName: '삼각 적분 · 반각공식',
+        difficulty: 2,
+        prompt: '삼각치환(또는 역삼각 공식)을 이용하여 다음 부정적분을 구하시오.',
+        questionLatex: `\\int \\frac{1}{\\sqrt{${a * a} - x^2}}\\,dx`,
+        answerLatex: ans,
+        mistakeCandidates: [
+          `\\frac{1}{${a}}\\arcsin\\left(\\frac{x}{${a}}\\right) + C`,
+          `\\frac{1}{${a}}\\arctan\\left(\\frac{x}{${a}}\\right) + C`,
+        ],
+        hint: {
+          conceptTitle: '삼각치환 (arcsin 공식)',
+          formulaLatex: '\\int \\frac{1}{\\sqrt{a^2 - x^2}}\\,dx = \\arcsin\\left(\\frac{x}{a}\\right) + C',
+          strategy: `x = ${a} sin θ로 치환하거나 기본 arcsin 공식을 적용합니다 (앞에 1/a이 붙지 않음에 주의!).`,
+        },
+        solutionSteps: [
+          { text: `x = ${a} sin θ (dx = ${a} cos θ dθ)로 치환합니다.`, latex: `\\int \\frac{${a}\\cos\\theta}{${a}\\cos\\theta}\\,d\\theta = \\theta + C` },
+          { text: `θ = arcsin(x/${a})로 복원합니다.`, latex: `= ${ans}` },
         ],
       };
     },
