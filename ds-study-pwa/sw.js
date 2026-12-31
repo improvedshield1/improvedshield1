@@ -1,6 +1,6 @@
 // Service Worker: 앱 파일 Network-First, 외부 CDN(KaTeX 등) Cache-First
 
-const APP_CACHE = 'ds-study-app-v1';
+const APP_CACHE = 'ds-study-app-v3';
 const CDN_CACHE = 'ds-study-cdn-v1';
 
 const APP_PRECACHE_URLS = [
@@ -23,9 +23,11 @@ const APP_PRECACHE_URLS = [
   './js/data/fixed_cat1.js',
   './js/data/fixed_cat2.js',
   './js/data/fixed_cat3.js',
+  './js/data/fixed_code_blanks.js',
   './js/generators/gen_cat1.js',
   './js/generators/gen_cat2.js',
-  './js/generators/gen_cat3.js'
+  './js/generators/gen_cat3.js',
+  './js/generators/gen_code_blanks.js'
 ];
 
 self.addEventListener('install', (event) => {

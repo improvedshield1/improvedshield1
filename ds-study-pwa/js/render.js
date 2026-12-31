@@ -13,9 +13,18 @@ export function escapeHtml(str) {
  */
 export function formatRichText(text) {
   if (!text) return '';
-  // 수식($...$, $$...$$)과 코드(`...`)를 토큰으로 보호
+  // 코드 블록(```...```), 수식($...$, $$...$$), 인라인 코드(`...`)를 토큰으로 보호
   const tokens = [];
   let s = String(text);
+
+  // 펜스 코드 블록 ```c ... ```
+  s = s.replace(/```[a-zA-Z]*\n([\s\S]*?)```/g, (_, code) => {
+    const idx = tokens.length;
+    const escaped = escapeHtml(code.replace(/\n$/, ''))
+      .replace(/\[\s*빈칸\s*\]/g, '<span class="code-blank">빈칸</span>');
+    tokens.push(`<pre class="code-block"><code>${escaped}</code></pre>`);
+    return `\u0000T${idx}\u0000`;
+  });
 
   // 디스플레이 수식 $$...$$
   s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, math) => {

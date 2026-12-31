@@ -961,3 +961,51 @@ code {
   overflow-x: auto;
   margin: 6px 0;
 }
+
+/* C 코드 빈칸 채우기 블록 */
+.code-block {
+  margin: 10px 0 4px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: #090e1a;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+  text-align: left;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-theme="light"] .code-block {
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
+.code-block code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+  white-space: pre;
+  word-break: normal;
+}
+
+.code-blank {
+  display: inline-block;
+  padding: 1px 10px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1.5px dashed #f59e0b;
+  color: #fbbf24;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.code-drill-card {
+  width: 100%;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.16));
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+}

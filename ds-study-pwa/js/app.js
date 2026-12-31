@@ -11,7 +11,7 @@ import {
   updateSettings,
   resetLearningData
 } from './storage.js';
-import { getNextProblem, attachChoices } from './engine.js';
+import { getNextProblem, getNextCodeBlankProblem, attachChoices } from './engine.js';
 import { formatRichText, renderMathIn, markdownToHtml } from './render.js';
 
 // 앱 전역 상태
@@ -180,11 +180,31 @@ function startSavedReviewQuiz() {
   loadNextQuizProblem();
 }
 
+function startCodeBlankQuiz() {
+  quizSession = {
+    mode: 'code_blank',
+    categoryId: null,
+    queue: [],
+    queueIndex: 0,
+    solvedInSession: 0,
+    correctInSession: 0,
+    recentIds: [],
+    currentProblem: null,
+    answered: false,
+    selectedChoice: null
+  };
+  $('quiz-header-title').textContent = '💻 코드 빈칸 채우기';
+  showScreen('screen-quiz');
+  loadNextQuizProblem();
+}
+
 function loadNextQuizProblem() {
   let problem = null;
 
-  if (quizSession.mode === 'category') {
-    problem = getNextProblem(quizSession.categoryId, state.settings.mixMode, quizSession.recentIds);
+  if (quizSession.mode === 'category' || quizSession.mode === 'code_blank') {
+    problem = quizSession.mode === 'code_blank'
+      ? getNextCodeBlankProblem(state.settings.mixMode, quizSession.recentIds)
+      : getNextProblem(quizSession.categoryId, state.settings.mixMode, quizSession.recentIds);
     quizSession.recentIds.push(problem.id);
     if (quizSession.recentIds.length > 10) quizSession.recentIds.shift();
     $('quiz-progress-text').textContent = `문제 #${quizSession.solvedInSession + 1}`;
@@ -625,6 +645,7 @@ function bindEvents() {
     showScreen('screen-start');
   });
   $('btn-mode-settings').addEventListener('click', openSettingsScreen);
+  $('btn-go-code-blank').addEventListener('click', startCodeBlankQuiz);
   $('btn-go-saved').addEventListener('click', () => {
     renderSavedScreen();
     showScreen('screen-saved');
@@ -669,7 +690,7 @@ function bindEvents() {
     $('flip-card').classList.remove('is-flipped');
   });
   $('btn-next-problem').addEventListener('click', () => {
-    if (quizSession.mode !== 'category') {
+    if (quizSession.mode !== 'category' && quizSession.mode !== 'code_blank') {
       quizSession.queueIndex += 1;
     }
     loadNextQuizProblem();

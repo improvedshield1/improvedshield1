@@ -12,7 +12,8 @@ export const CATEGORIES = [
       { id: 'complexity', name: '시간복잡도·점근표기' },
       { id: 'array_addr', name: '배열·주소 계산' },
       { id: 'sparse_matrix', name: '다항식·희소행렬' },
-      { id: 'kmp', name: 'KMP 실패함수' }
+      { id: 'kmp', name: 'KMP 실패함수' },
+      { id: 'code_cat1', name: '코드 빈칸 (1~2장)' }
     ]
   },
   {
@@ -26,7 +27,8 @@ export const CATEGORIES = [
       { id: 'stack_queue', name: '스택·원형큐' },
       { id: 'postfix_eval', name: '후위표기식 계산' },
       { id: 'infix_postfix', name: '중위→후위·ISP/ICP' },
-      { id: 'linked_list', name: '연결리스트·포인터' }
+      { id: 'linked_list', name: '연결리스트·포인터' },
+      { id: 'code_cat2', name: '코드 빈칸 (3~4장)' }
     ]
   },
   {
@@ -40,7 +42,8 @@ export const CATEGORIES = [
       { id: 'binary_tree', name: '이진트리 성질·순회' },
       { id: 'heap_bst', name: '힙·BST·집합' },
       { id: 'graph_traversal', name: '그래프·DFS/BFS·단절점' },
-      { id: 'mst_shortest', name: 'MST·최단경로' }
+      { id: 'mst_shortest', name: 'MST·최단경로' },
+      { id: 'code_cat3', name: '코드 빈칸 (5~6장)' }
     ]
   }
 ];
@@ -66,5 +69,8 @@ export const SUBTYPE_HINTS = {
   binary_tree: '레벨 i 최대 노드 $2^{i-1}$, 깊이 k 최대 노드 $2^k-1$, NULL 링크 수 $n+1$. 배열 1-indexed: 부모 $\\lfloor i/2 \\rfloor$, 좌 $2i$, 우 $2i+1$. 순회: 전위(VLR), 중위(LVR), 후위(LRV).',
   heap_bst: 'Max Heap 삽입은 끝에서 부모와 비교하며 Up-heap, 삭제는 루트 제거 후 마지막 원소로 Down-heap($O(\\log n)$). BST 중위 순회는 항상 오름차순입니다.',
   graph_traversal: '완전 그래프 간선 수: 무방향 $n(n-1)/2$, 방향 $n(n-1)$. 차수의 합 $= 2e$. DFS는 스택/재귀, BFS는 큐. 단절점: 루트는 자식 2개 이상, 비루트는 $low(w) \\ge dfn(u)$.',
-  mst_shortest: 'Kruskal $O(e\\log e)$(간선 정렬+Union-Find), Prim $O(n^2)$(정점 확장). Dijkstra는 음수 가중치 불가($O(n^2)$), Bellman-Ford는 음수 가중치 가능, Floyd-Warshall은 모든 쌍 $O(n^3)$.'
+  mst_shortest: 'Kruskal $O(e\\log e)$(간선 정렬+Union-Find), Prim $O(n^2)$(정점 확장). Dijkstra는 음수 가중치 불가($O(n^2)$), Bellman-Ford는 음수 가중치 가능, Floyd-Warshall은 모든 쌍 $O(n^3)$.',
+  code_cat1: '1~2장 핵심 코드: 선택정렬(최솟값/최댓값 인덱스 갱신 후 SWAP), 이진탐색(오름/내림차순에 따른 left/right 갱신), 순열 백트래킹 SWAP, fast_transpose 누적합, KMP failure[j-1].',
+  code_cat2: '3~4장 핵심 코드: 스택 top(-1 vs 0 시작) 전위/후위 증감, 원형큐 (idx+1)%M, 후위계산 op2→op1 순서, postfix isp>=icp, 연결리스트 insert/delete/invert 포인터 갱신 순서.',
+  code_cat3: '5~6장 핵심 코드: 트리 순회(VLR/LVR/LRV/RVL), Max/Min Heap Up-heap·Down-heap 부등호, DFS 재귀 / BFS 큐 방문표시, 단절점 low=min(low,dfn), Dijkstra/Floyd 거리 갱신.'
 };
