@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calc-de-trainer-v1';
+const CACHE_NAME = 'calc-de-trainer-v2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -33,19 +33,38 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// 앱 파일은 온라인일 때 항상 최신 버전을 받아 자동 업데이트하고, 오프라인일 때 캐시 사용
 self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
+  const url = new URL(event.request.url);
+  const isExternalCdn = url.origin !== self.location.origin;
+
+  if (isExternalCdn) {
+    // KaTeX CDN 등 정적 외부 리소스는 캐시 우선
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return res;
-        })
-        .catch(() => cached);
-    })
+        });
+      })
+    );
+    return;
+  }
+
+  // 앱 자체 파일은 네트워크 우선 -> 실패(오프라인) 시 캐시 폴백
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

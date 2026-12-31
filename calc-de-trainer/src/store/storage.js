@@ -1,5 +1,6 @@
 const STORAGE_KEY_HISTORY = 'calc_de_trainer_history_v1';
 const STORAGE_KEY_WRONGS = 'calc_de_trainer_wrongs_v1';
+const STORAGE_KEY_BOOKMARKS = 'calc_de_trainer_bookmarks_v1';
 const STORAGE_KEY_SETTINGS = 'calc_de_trainer_settings_v1';
 
 const DEFAULT_SETTINGS = {
@@ -41,6 +42,50 @@ export function loadHistory() {
 
 export function loadWrongProblems() {
   return safeRead(STORAGE_KEY_WRONGS, []);
+}
+
+export function loadBookmarks() {
+  return safeRead(STORAGE_KEY_BOOKMARKS, []);
+}
+
+export function isBookmarked(problemId) {
+  return loadBookmarks().some((b) => b.problemId === problemId);
+}
+
+export function toggleBookmark(problem) {
+  const list = loadBookmarks();
+  const exists = list.some((b) => b.problemId === problem.id);
+  if (exists) {
+    const next = list.filter((b) => b.problemId !== problem.id);
+    safeWrite(STORAGE_KEY_BOOKMARKS, next);
+    return { saved: false, bookmarks: next };
+  }
+  const entry = {
+    problemId: problem.id,
+    category: problem.category,
+    subtypeName: problem.subtypeName,
+    questionLatex: problem.questionLatex,
+    answerLatex: problem.answerLatex,
+    seed: problem.seed,
+    generatorId: problem.generatorId || null,
+    fixedId: problem.fixedId || null,
+    hint: problem.hint,
+    solutionSteps: problem.solutionSteps,
+    savedAt: Date.now(),
+  };
+  const next = [entry, ...list].slice(0, 200);
+  safeWrite(STORAGE_KEY_BOOKMARKS, next);
+  return { saved: true, bookmarks: next };
+}
+
+export function removeBookmark(problemId) {
+  const next = loadBookmarks().filter((b) => b.problemId !== problemId);
+  safeWrite(STORAGE_KEY_BOOKMARKS, next);
+  return next;
+}
+
+export function clearBookmarks() {
+  safeWrite(STORAGE_KEY_BOOKMARKS, []);
 }
 
 /**
@@ -97,6 +142,7 @@ export function clearWrongProblems() {
 export function clearAllData() {
   safeWrite(STORAGE_KEY_HISTORY, []);
   safeWrite(STORAGE_KEY_WRONGS, []);
+  safeWrite(STORAGE_KEY_BOOKMARKS, []);
 }
 
 /**

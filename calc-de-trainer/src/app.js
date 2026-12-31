@@ -5,9 +5,14 @@ import {
   saveSettings,
   loadHistory,
   loadWrongProblems,
+  loadBookmarks,
+  isBookmarked,
+  toggleBookmark,
+  removeBookmark,
   recordAttempt,
   removeWrongProblem,
   clearWrongProblems,
+  clearBookmarks,
   clearAllData,
   computeStats,
 } from './store/storage.js';
@@ -19,17 +24,18 @@ const CATEGORY_LABELS = {
 };
 
 const state = {
-  screen: 'home', // 'home' | 'menu' | 'quiz' | 'stats' | 'guides' | 'exited'
+  screen: 'home', // 'home' | 'menu' | 'quiz' | 'stats' | 'guides' | 'bookmarks' | 'exited'
   category: 'diff',
-  wrongMode: false,
-  wrongQueue: [],
-  wrongIndex: 0,
+  quizMode: 'normal', // 'normal' | 'wrong' | 'bookmark'
+  reviewQueue: [],
+  reviewIndex: 0,
   sessionCount: 0,
   problem: null,
   flipped: false,
   wrongChoiceIndices: [],
   selectedCorrect: false,
   hasRecordedCurrent: false,
+  expandedBookmarkId: null,
   statsTab: 'wrongs', // 'wrongs' | 'history'
   guideTab: 'diff', // 'diff' | 'int' | 'ode'
   modal: null, // null | 'hint' | 'settings'
@@ -63,7 +69,7 @@ function escapeHtml(str) {
 function startCategoryQuiz(category) {
   state.screen = 'quiz';
   state.category = category;
-  state.wrongMode = false;
+  state.quizMode = 'normal';
   state.sessionCount = 0;
   loadNextProblem();
 }
@@ -72,9 +78,27 @@ function startWrongReviewQuiz() {
   const wrongs = loadWrongProblems();
   if (wrongs.length === 0) return;
   state.screen = 'quiz';
-  state.wrongMode = true;
-  state.wrongQueue = wrongs;
-  state.wrongIndex = 0;
+  state.quizMode = 'wrong';
+  state.reviewQueue = wrongs;
+  state.reviewIndex = 0;
+  state.sessionCount = 0;
+  loadNextProblem();
+}
+
+function startBookmarkReviewQuiz(startProblemId = null) {
+  const bookmarks = loadBookmarks();
+  if (bookmarks.length === 0) return;
+  let queue = bookmarks;
+  if (startProblemId) {
+    const idx = bookmarks.findIndex((b) => b.problemId === startProblemId);
+    if (idx > 0) {
+      queue = [...bookmarks.slice(idx), ...bookmarks.slice(0, idx)];
+    }
+  }
+  state.screen = 'quiz';
+  state.quizMode = 'bookmark';
+  state.reviewQueue = queue;
+  state.reviewIndex = 0;
   state.sessionCount = 0;
   loadNextProblem();
 }
@@ -86,13 +110,13 @@ function loadNextProblem() {
   state.hasRecordedCurrent = false;
   state.modal = null;
 
-  if (state.wrongMode) {
-    if (state.wrongIndex >= state.wrongQueue.length) {
-      state.screen = 'menu';
+  if (state.quizMode === 'wrong' || state.quizMode === 'bookmark') {
+    if (state.reviewIndex >= state.reviewQueue.length) {
+      state.screen = state.quizMode === 'bookmark' ? 'bookmarks' : 'menu';
       render();
       return;
     }
-    const item = state.wrongQueue[state.wrongIndex];
+    const item = state.reviewQueue[state.reviewIndex];
     state.category = item.category;
     state.problem = generateProblem(item.category, {
       seed: item.seed,
@@ -125,7 +149,7 @@ function handleChoiceClick(index) {
       state.hasRecordedCurrent = true;
     }
     // 오답 모아풀기에서 처음에 바로 맞혔으면 오답 목록에서 졸업
-    if (state.wrongMode && state.wrongChoiceIndices.length === 0) {
+    if (state.quizMode === 'wrong' && state.wrongChoiceIndices.length === 0) {
       removeWrongProblem(state.problem.id);
     }
     state.flipped = true;
@@ -165,8 +189,8 @@ function handleRevealSolution() {
 }
 
 function handleNextClick() {
-  if (state.wrongMode) {
-    state.wrongIndex += 1;
+  if (state.quizMode === 'wrong' || state.quizMode === 'bookmark') {
+    state.reviewIndex += 1;
   }
   loadNextProblem();
 }
@@ -206,6 +230,7 @@ function renderHome() {
 
 function renderMenu() {
   const wrongsCount = loadWrongProblems().length;
+  const bookmarksCount = loadBookmarks().length;
   const stats = computeStats();
 
   return `
@@ -242,6 +267,14 @@ function renderMenu() {
 
       <div class="divider"></div>
 
+      <button class="menu-card" data-action="go-bookmarks">
+        <div>
+          <div class="menu-card-title">★ 저장한 문제</div>
+          <div class="menu-card-desc">${bookmarksCount > 0 ? '별표로 저장한 문제 다시보기 · 풀어보기' : '문제 옆 ☆를 눌러 저장해 보세요'}</div>
+        </div>
+        <span class="badge badge-warning">★ ${bookmarksCount}</span>
+      </button>
+
       <button class="menu-card" data-action="start-wrong-quiz" ${wrongsCount === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
         <div>
           <div class="menu-card-title">오답만 모아풀기</div>
@@ -273,9 +306,20 @@ function renderQuiz() {
   const p = state.problem;
   if (!p) return '';
 
-  const modeTitle = state.wrongMode
-    ? `오답 복습 (${state.wrongIndex + 1}/${state.wrongQueue.length})`
-    : `${CATEGORY_LABELS[state.category]} #${state.sessionCount}`;
+  const saved = isBookmarked(p.id);
+  const starBtnHtml = `
+    <button class="star-btn ${saved ? 'is-saved' : ''}" data-action="toggle-bookmark" title="${saved ? '저장 해제' : '문제 저장'}">
+      <span>${saved ? '★' : '☆'}</span>
+      <span class="star-label">${saved ? '저장됨' : '저장'}</span>
+    </button>
+  `;
+
+  const modeTitle =
+    state.quizMode === 'wrong'
+      ? `오답 복습 (${state.reviewIndex + 1}/${state.reviewQueue.length})`
+      : state.quizMode === 'bookmark'
+        ? `★ 저장 복습 (${state.reviewIndex + 1}/${state.reviewQueue.length})`
+        : `${CATEGORY_LABELS[state.category]} #${state.sessionCount}`;
 
   const choicesHtml = p.choices
     .map((c, idx) => {
@@ -317,13 +361,14 @@ function renderQuiz() {
     : `<span class="badge badge-danger">해설 보기</span>`;
 
   const nextLabel =
-    state.wrongMode && state.wrongIndex + 1 >= state.wrongQueue.length
-      ? '오답 복습 완료 ✓'
+    (state.quizMode === 'wrong' || state.quizMode === 'bookmark') &&
+    state.reviewIndex + 1 >= state.reviewQueue.length
+      ? '복습 완료 ✓'
       : '다음 문제 →';
 
   return `
     <div class="top-bar">
-      <button class="icon-btn" data-action="go-menu">← 메뉴</button>
+      <button class="icon-btn" data-action="${state.quizMode === 'bookmark' ? 'go-bookmarks' : 'go-menu'}">← ${state.quizMode === 'bookmark' ? '저장함' : '메뉴'}</button>
       <div class="top-bar-title">${escapeHtml(modeTitle)}</div>
       <button class="icon-btn" data-action="open-settings">설정</button>
     </div>
@@ -334,7 +379,7 @@ function renderQuiz() {
         <div class="card-face card-front">
           <div class="problem-meta">
             <span class="badge">${escapeHtml(p.subtypeName)}</span>
-            <span class="muted">${p.isFixed ? '고정 예제' : '자동 생성'}</span>
+            ${starBtnHtml}
           </div>
 
           <p class="problem-prompt">${escapeHtml(p.prompt)}</p>
@@ -359,7 +404,7 @@ function renderQuiz() {
         <div class="card-face card-back">
           <div class="problem-meta">
             ${backStatusBadge}
-            <span class="badge">${escapeHtml(p.subtypeName)}</span>
+            ${starBtnHtml}
           </div>
 
           <div class="math-box" style="padding:14px;">
@@ -540,6 +585,83 @@ function renderGuides() {
   `;
 }
 
+function renderBookmarks() {
+  const bookmarks = loadBookmarks();
+
+  const bodyHtml =
+    bookmarks.length === 0
+      ? `<div class="section-card" style="text-align:center;padding:32px 16px;">
+          <div style="font-size:32px;margin-bottom:8px;">☆</div>
+          <div style="font-weight:700;margin-bottom:6px;">저장한 문제가 아직 없습니다</div>
+          <div class="muted">문제를 풀다가 오른쪽 위 ☆ 저장 버튼을 누르면 여기에 모아집니다.</div>
+        </div>`
+      : `
+        <button class="btn btn-primary btn-sm" data-action="start-bookmark-quiz" style="margin-bottom:12px;">
+          ★ 저장한 ${bookmarks.length}문제 모두 4지선다로 풀기 →
+        </button>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${bookmarks
+            .map((b) => {
+              const isOpen = state.expandedBookmarkId === b.problemId;
+              const stepsHtml = (b.solutionSteps || [])
+                .map(
+                  (s, i) => `
+                  <div class="step-card">
+                    <div class="step-label">STEP ${i + 1}</div>
+                    <div class="step-text">${escapeHtml(s.text)}</div>
+                    <div class="step-math">${renderMathHtml(s.latex, true)}</div>
+                  </div>
+                `
+                )
+                .join('');
+
+              return `
+                <div class="section-card" style="margin-bottom:0;">
+                  <div class="problem-meta">
+                    <span class="badge badge-warning">${CATEGORY_LABELS[b.category]} · ${escapeHtml(b.subtypeName)}</span>
+                    <button class="star-btn is-saved" data-action="remove-bookmark" data-id="${escapeHtml(b.problemId)}" title="저장 해제">
+                      <span>★</span><span class="star-label">해제</span>
+                    </button>
+                  </div>
+                  <div class="math-box" style="padding:14px;font-size:16px;">
+                    ${renderMathHtml(b.questionLatex, true)}
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="btn btn-secondary btn-sm" data-action="toggle-bookmark-detail" data-id="${escapeHtml(b.problemId)}">
+                      ${isOpen ? '풀이 접기 ▲' : '정답·풀이 보기 ▼'}
+                    </button>
+                    <button class="btn btn-primary btn-sm" data-action="start-bookmark-quiz" data-id="${escapeHtml(b.problemId)}">
+                      다시 풀기 →
+                    </button>
+                  </div>
+                  ${
+                    isOpen
+                      ? `
+                        <div class="divider"></div>
+                        <div style="color:#6ee7b7;font-size:14px;overflow-x:auto;">
+                          <strong>정답:</strong> ${renderMathHtml(b.answerLatex, false)}
+                        </div>
+                        <div class="solution-steps">${stepsHtml}</div>
+                      `
+                      : ''
+                  }
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+  return `
+    <div class="top-bar">
+      <button class="icon-btn" data-action="go-menu">← 메뉴</button>
+      <div class="top-bar-title">★ 저장한 문제 (${bookmarks.length})</div>
+      <button class="icon-btn" data-action="open-settings">설정</button>
+    </div>
+    ${bodyHtml}
+  `;
+}
+
 function renderExited() {
   return `
     <div class="home-screen">
@@ -625,8 +747,9 @@ function renderModal() {
 
           <div class="divider"></div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
             <button class="btn btn-secondary btn-sm" data-action="clear-wrongs">오답 비우기</button>
+            <button class="btn btn-secondary btn-sm" data-action="clear-bookmarks">저장 비우기</button>
             <button class="btn btn-secondary btn-sm" data-action="clear-all">전체 초기화</button>
           </div>
 
@@ -643,6 +766,7 @@ function render() {
   else if (state.screen === 'quiz') appEl.innerHTML = renderQuiz();
   else if (state.screen === 'stats') appEl.innerHTML = renderStats();
   else if (state.screen === 'guides') appEl.innerHTML = renderGuides();
+  else if (state.screen === 'bookmarks') appEl.innerHTML = renderBookmarks();
   else if (state.screen === 'exited') appEl.innerHTML = renderExited();
 
   renderModal();
@@ -679,11 +803,37 @@ document.addEventListener('click', (e) => {
       state.modal = null;
       render();
       break;
+    case 'go-bookmarks':
+      state.screen = 'bookmarks';
+      state.modal = null;
+      render();
+      break;
     case 'start-quiz':
       startCategoryQuiz(target.dataset.category);
       break;
     case 'start-wrong-quiz':
       startWrongReviewQuiz();
+      break;
+    case 'start-bookmark-quiz':
+      startBookmarkReviewQuiz(target.dataset.id || null);
+      break;
+    case 'toggle-bookmark':
+      if (state.problem) {
+        toggleBookmark(state.problem);
+        render();
+      }
+      break;
+    case 'remove-bookmark':
+      removeBookmark(target.dataset.id);
+      if (state.expandedBookmarkId === target.dataset.id) {
+        state.expandedBookmarkId = null;
+      }
+      render();
+      break;
+    case 'toggle-bookmark-detail':
+      state.expandedBookmarkId =
+        state.expandedBookmarkId === target.dataset.id ? null : target.dataset.id;
+      render();
       break;
     case 'pick-choice':
       handleChoiceClick(Number(target.dataset.index));
@@ -725,6 +875,10 @@ document.addEventListener('click', (e) => {
       break;
     case 'clear-wrongs':
       clearWrongProblems();
+      render();
+      break;
+    case 'clear-bookmarks':
+      clearBookmarks();
       render();
       break;
     case 'clear-all':

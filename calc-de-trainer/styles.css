@@ -221,6 +221,42 @@ html, body {
   color: #6ee7b7;
 }
 
+.badge-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+/* Star / Bookmark button */
+.star-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.star-btn:active {
+  transform: scale(0.92);
+}
+
+.star-btn.is-saved {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.star-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
 /* 3D Flip Card */
 .flip-scene {
   perspective: 1200px;
