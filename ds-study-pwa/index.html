@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>자료구조 마스터 — 오프라인 학습 PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.svg" />
+
+  <!-- KaTeX CDN (Service Worker Cache-First 대상) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- 1. 시작 화면 -->
+    <section id="screen-start" class="screen active">
+      <div class="start-hero">
+        <div class="hero-badge">OFFLINE PWA · 1~6장 완주</div>
+        <div class="hero-icon" aria-hidden="true">🌲</div>
+        <h1 class="hero-title">자료구조 마스터</h1>
+        <p class="hero-subtitle">복잡도 · 배열 · 스택 · 큐 · 연결리스트 · 트리 · 힙 · 그래프<br>핸드폰에서 오프라인으로 푸는 3D 카드 학습 앱</p>
+
+        <div class="start-quick-stats" id="start-quick-stats">
+          <div class="qs-item">
+            <span class="qs-val" id="start-total-solved">0</span>
+            <span class="qs-label">푼 문제</span>
+          </div>
+          <div class="qs-item">
+            <span class="qs-val" id="start-accuracy">0%</span>
+            <span class="qs-label">전체 정답률</span>
+          </div>
+          <div class="qs-item">
+            <span class="qs-val" id="start-wrong-cnt">0</span>
+            <span class="qs-label">오답 노트</span>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="btn btn-primary btn-lg">시작하기</button>
+          <button id="btn-start-settings" class="btn btn-secondary btn-lg">설정</button>
+          <button id="btn-start-exit" class="btn btn-ghost btn-lg">나가기</button>
+        </div>
+        <p class="offline-hint" id="offline-status">오프라인 캐시 준비 중...</p>
+      </div>
+    </section>
+
+    <!-- 2. 모드 선택 화면 -->
+    <section id="screen-mode" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-mode-back" aria-label="시작 화면으로">←</button>
+        <h2 class="topbar-title">학습 모드 선택</h2>
+        <button class="icon-btn" id="btn-mode-settings" aria-label="설정">⚙️</button>
+      </header>
+
+      <main class="screen-body">
+        <div class="section-label">대분류별 문제 풀기</div>
+        <div id="category-list" class="category-list"></div>
+
+        <div class="section-label">복습 &amp; 학습 관리</div>
+        <div class="tool-grid">
+          <button id="btn-go-saved" class="tool-card">
+            <span class="tool-icon">★</span>
+            <span class="tool-title">저장한 문제</span>
+            <span class="tool-badge" id="badge-saved">0</span>
+          </button>
+          <button id="btn-go-wrong" class="tool-card">
+            <span class="tool-icon">🎯</span>
+            <span class="tool-title">오답만 모아풀기</span>
+            <span class="tool-badge badge-danger" id="badge-wrong">0</span>
+          </button>
+          <button id="btn-go-stats" class="tool-card">
+            <span class="tool-icon">📈</span>
+            <span class="tool-title">학습 현황 · 정답률</span>
+            <span class="tool-sub" id="mode-acc-sub">0%</span>
+          </button>
+          <button id="btn-go-docs" class="tool-card">
+            <span class="tool-icon">📘</span>
+            <span class="tool-title">유형별 풀이법</span>
+            <span class="tool-sub">공식집</span>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- 3. 문제 풀이 화면 (3D 카드 플립) -->
+    <section id="screen-quiz" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-quiz-back" aria-label="모드 선택으로">←</button>
+        <div class="topbar-center">
+          <div class="topbar-title" id="quiz-header-title">문제 풀이</div>
+          <div class="topbar-sub" id="quiz-progress-text">#1</div>
+        </div>
+        <button class="icon-btn" id="btn-quiz-settings" aria-label="설정">⚙️</button>
+      </header>
+
+      <main class="screen-body quiz-body">
+        <div class="flip-scene" id="flip-scene">
+          <div class="flip-card" id="flip-card">
+
+            <!-- 앞면 -->
+            <div class="card-face card-front" id="card-front">
+              <div class="card-meta-row">
+                <div class="card-badges">
+                  <span class="pill pill-subtype" id="quiz-subtype-badge">유형</span>
+                  <span class="pill pill-source" id="quiz-source-badge">예제</span>
+                </div>
+                <button class="star-btn" id="btn-star-toggle" type="button">☆ 저장</button>
+              </div>
+
+              <div class="question-box" id="quiz-question"></div>
+
+              <div class="choices-list" id="quiz-choices"></div>
+
+              <div class="hint-drawer hidden" id="quiz-hint-drawer">
+                <div class="hint-title">💡 풀이 힌트 &amp; 공식 요약</div>
+                <div class="hint-body" id="quiz-hint-text"></div>
+                <div class="hint-formula" id="quiz-hint-formula"></div>
+                <button class="link-btn" id="btn-hint-open-doc" type="button">📘 해당 유형 풀이법 전체 보기 →</button>
+              </div>
+
+              <div class="card-front-actions">
+                <button class="btn btn-secondary" id="btn-hint" type="button">💡 힌트</button>
+                <button class="btn btn-outline" id="btn-show-solution" type="button">📖 해설보기</button>
+              </div>
+            </div>
+
+            <!-- 뒷면 -->
+            <div class="card-face card-back" id="card-back">
+              <div class="card-meta-row">
+                <span class="result-badge" id="quiz-result-badge">해설</span>
+                <button class="star-btn" id="btn-star-toggle-back" type="button">☆ 저장</button>
+              </div>
+
+              <div class="answer-compare" id="quiz-answer-compare"></div>
+
+              <div class="steps-section">
+                <div class="steps-heading">단계별 풀이 (Step-by-Step)</div>
+                <ol class="steps-list" id="quiz-steps-list"></ol>
+              </div>
+
+              <div class="card-back-actions">
+                <button class="btn btn-secondary" id="btn-flip-front" type="button">↺ 문제 다시 보기</button>
+                <button class="btn btn-primary" id="btn-next-problem" type="button">다음 문제 →</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- 4. 저장한 문제 화면 -->
+    <section id="screen-saved" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-saved-back" aria-label="뒤로가기">←</button>
+        <h2 class="topbar-title">★ 저장한 문제</h2>
+        <button class="icon-btn" id="btn-saved-settings" aria-label="설정">⚙️</button>
+      </header>
+      <main class="screen-body">
+        <div class="saved-top-bar">
+          <button class="btn btn-primary btn-full" id="btn-play-saved" type="button">
+            ★ 저장한 문제만 4지선다로 다시 풀기
+          </button>
+        </div>
+        <div id="saved-list" class="saved-list"></div>
+      </main>
+    </section>
+
+    <!-- 5. 학습 현황 · 정답률 화면 -->
+    <section id="screen-stats" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-stats-back" aria-label="뒤로가기">←</button>
+        <h2 class="topbar-title">학습 현황 · 정답률</h2>
+        <button class="icon-btn" id="btn-stats-settings" aria-label="설정">⚙️</button>
+      </header>
+      <main class="screen-body">
+        <div class="stats-summary-grid" id="stats-summary"></div>
+
+        <div class="stats-card">
+          <h3 class="stats-card-title">대분류별 정답률</h3>
+          <div id="stats-by-category" class="bar-list"></div>
+        </div>
+
+        <div class="stats-card">
+          <h3 class="stats-card-title">세부 유형별 정답률</h3>
+          <div id="stats-by-subtype" class="bar-list"></div>
+        </div>
+
+        <div class="stats-tabs">
+          <button class="tab-btn active" id="tab-wrong-list" type="button">오답 목록</button>
+          <button class="tab-btn" id="tab-history-list" type="button">최근 풀이 기록</button>
+        </div>
+        <div id="stats-records-list" class="records-list"></div>
+      </main>
+    </section>
+
+    <!-- 6. 유형별 풀이법 (공식집) 화면 -->
+    <section id="screen-docs" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-docs-back" aria-label="뒤로가기">←</button>
+        <h2 class="topbar-title">유형별 풀이법 (공식집)</h2>
+        <button class="icon-btn" id="btn-docs-settings" aria-label="설정">⚙️</button>
+      </header>
+      <div class="doc-tabs" id="doc-tabs"></div>
+      <main class="screen-body">
+        <article id="doc-content" class="doc-article"></article>
+      </main>
+    </section>
+
+    <!-- 7. 설정 화면 (오버레이/모달 겸용) -->
+    <section id="screen-settings" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-settings-close" aria-label="닫기">←</button>
+        <h2 class="topbar-title">설정</h2>
+        <span class="topbar-spacer"></span>
+      </header>
+      <main class="screen-body">
+        <div class="settings-group">
+          <div class="settings-item">
+            <div>
+              <div class="settings-label">화면 테마</div>
+              <div class="settings-desc">어두운 환경에서는 다크 모드를 추천합니다</div>
+            </div>
+            <div class="segmented" id="seg-theme">
+              <button type="button" data-theme-val="dark" class="seg-btn">다크</button>
+              <button type="button" data-theme-val="light" class="seg-btn">라이트</button>
+            </div>
+          </div>
+
+          <div class="settings-item settings-item-col">
+            <div>
+              <div class="settings-label">문제 출제 방식</div>
+              <div class="settings-desc">고정 개념 예제와 시드 기반 자동 생성 문제 비율을 선택합니다</div>
+            </div>
+            <div class="segmented segmented-3" id="seg-mix">
+              <button type="button" data-mix-val="hybrid" class="seg-btn">하이브리드</button>
+              <button type="button" data-mix-val="fixed" class="seg-btn">고정 예제</button>
+              <button type="button" data-mix-val="generated" class="seg-btn">자동 생성</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <button id="btn-reset-data" class="btn btn-outline-danger btn-full" type="button">
+            🗑️ 학습 기록 및 오답·저장 초기화
+          </button>
+        </div>
+
+        <div class="settings-group">
+          <button id="btn-power-off" class="btn btn-danger btn-full btn-lg" type="button">
+            ⏻ 끄기 (앱 종료)
+          </button>
+          <p class="settings-foot-note">풀이 도중에 눌러도 지금까지의 기록은 자동 저장되며 즉시 종료 화면으로 전환됩니다.</p>
+        </div>
+      </main>
+    </section>
+
+    <!-- 8. 종료 화면 -->
+    <section id="screen-exit" class="screen">
+      <div class="exit-box">
+        <div class="exit-icon">👋</div>
+        <h2 class="exit-title">학습을 종료했습니다</h2>
+        <p class="exit-subtitle">모든 풀이 기록과 오답 노트, 저장한 문제는 기기에 안전하게 저장되었습니다.</p>
+        <div class="exit-summary" id="exit-summary"></div>
+        <button id="btn-restart-app" class="btn btn-primary btn-lg" type="button">다시 시작하기</button>
+      </div>
+    </section>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
